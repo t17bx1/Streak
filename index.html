@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Streak">
+<meta name="theme-color" content="#0d0f14">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Streak</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0f14;color:#eef1f7;font:16px -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 40px);max-width:520px;margin:auto}
+h1{font-size:28px;margin-bottom:16px}
+h3{font-size:14px;color:#8b93a7;margin:18px 0 8px}
+.card{background:#171a23;border-radius:22px;padding:20px;margin-bottom:14px}
+.ring{width:220px;height:220px;border-radius:50%;margin:14px auto;display:grid;place-items:center}
+.ring>div{width:192px;height:192px;border-radius:50%;background:#171a23;display:grid;place-content:center;text-align:center}
+.days{font-size:64px;font-weight:800;line-height:1}
+.time{font-variant-numeric:tabular-nums;color:#5ee6a8;font-size:20px;margin-top:6px}
+.muted{color:#8b93a7;font-size:14px}
+.center{text-align:center}
+.stats{display:flex;gap:8px;margin:14px 0}
+.stats div{flex:1;background:#202431;border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px}
+button,input,textarea{font:inherit;width:100%;border:0;border-radius:14px;padding:14px;margin-top:8px}
+input,textarea{background:#202431;color:#eef1f7}
+button{background:#202431;color:#eef1f7;font-weight:600}
+button.primary{background:#5ee6a8;color:#08150f}
+button.danger{color:#ff8a8a}
+li{list-style:none;border-top:1px solid #262b39;padding:8px 0}
+dialog{background:#171a23;color:#eef1f7;border:0;border-radius:22px;padding:22px;width:90%;max-width:440px;margin:auto}
+dialog::backdrop{background:#000c}
+</style>
+</head>
+<body>
+<h1>Streak</h1>
+<main id="app"></main>
+<button class="primary" id="add">+ Neues Ziel</button>
+<button id="backup">Sicherung kopieren</button>
+<button id="restore">Sicherung einfügen</button>
+
+<dialog id="form"><form method="dialog">
+<h2>Neues Ziel</h2>
+<input id="name" placeholder="Name, z. B. Ohne Zucker">
+<h3>Ziel in Tagen</h3><input id="goal" type="number" inputmode="numeric" min="1" value="365">
+<h3>Start</h3><input id="start" type="datetime-local">
+<h3>Warum mache ich das?</h3><textarea id="why" rows="3"></textarea>
+<button class="primary" value="ok">Speichern</button><button value="x">Abbrechen</button>
+</form></dialog>
+
+<dialog id="sos"><h2>Kurz durchatmen</h2>
+<p class="days center" id="count">90</p>
+<p id="tip" class="center"></p>
+<p id="sosWhy" class="muted center"></p>
+<button id="sosClose">Fertig</button></dialog>
+
+<script>
+const KEY='streak-v1',DAY=864e5;
+let list=[];
+try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){alert('Speichern nicht möglich')}};
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const span=h=>Math.max(0,Date.now()-h.start);
+
+function render(){
+  const app=$('app');app.replaceChildren();
+  if(!list.length)app.append(el('p','card muted','Noch kein Ziel. Leg unten dein erstes an.'));
+  list.forEach(h=>{
+    const c=el('section','card');c.dataset.id=h.id;
+    c.append(el('h2','center',h.name));
+    const ring=el('div','ring'),inner=el('div');
+    inner.append(el('div','days'),el('div','muted','Tage'),el('div','time'));
+    ring.append(inner);c.append(ring,el('p','muted center goal'));
+    const s=el('div','stats');
+    ['Bestwert','Gesamt','Neustarts'].forEach(t=>{const d=el('div');d.append(el('b'),el('span','muted',t));s.append(d)});
+    c.append(s);
+    if(h.why)c.append(el('p','muted center','„'+h.why+'“'));
+    const btn=(t,cls,f)=>{const b=el('button',cls,t);b.onclick=f;c.append(b)};
+    btn('Notfall-Knopf','primary',()=>sos(h));
+    btn('Neu starten','',()=>{
+      const note=prompt('Was war der Auslöser? (Abbrechen = nicht neu starten)');
+      if(note===null)return;
+      h.log.unshift({at:Date.now(),ms:span(h),note});h.start=Date.now();save();render();
+    });
+    btn('Löschen','danger',()=>{if(confirm('„'+h.name+'“ wirklich löschen?')){list=list.filter(x=>x!==h);save();render()}});
+    if(h.log.length){
+      c.append(el('h3','','Auslöser'));
+      const ul=el('ul');
+      h.log.slice(0,5).forEach(l=>ul.append(el('li','muted',new Date(l.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+' · '+(l.note||'ohne Notiz'))));
+      c.append(ul);
+    }
+    app.append(c);
+  });
+  tick();
+}
+function tick(){
+  list.forEach(h=>{
+    const c=document.querySelector(`[data-id="${h.id}"]`);if(!c)return;
+    const ms=span(h),d=Math.floor(ms/DAY),p=Math.min(100,ms/(h.goal*DAY)*100);
+    const two=n=>String(Math.floor(n)).padStart(2,'0');
+    c.querySelector('.days').textContent=d;
+    c.querySelector('.time').textContent=two(ms/36e5%24)+':'+two(ms/6e4%60)+':'+two(ms/1e3%60);
+    c.querySelector('.ring').style.background=`conic-gradient(#5ee6a8 ${p}%,#262b39 0)`;
+    c.querySelector('.goal').textContent=p>=100?`Ziel von ${h.goal} Tagen geschafft!`:`${p.toFixed(1)} % von ${h.goal} Tagen`;
+    const past=h.log.map(l=>l.ms),b=c.querySelectorAll('.stats b');
+    b[0].textContent=Math.floor(Math.max(ms,...past)/DAY);
+    b[1].textContent=Math.floor(past.reduce((a,x)=>a+x,ms)/DAY);
+    b[2].textContent=h.log.length;
+  });
+}
+$('add').onclick=()=>{$('name').value='';$('why').value='';$('goal').value=365;$('start').value=local(new Date());$('form').returnValue='';$('form').showModal()};
+$('form').addEventListener('close',()=>{
+  if($('form').returnValue!=='ok'||!$('name').value.trim())return;
+  list.push({id:String(Date.now()),name:$('name').value.trim(),goal:Math.max(1,+$('goal').value||365),
+    start:Math.min(Date.now(),new Date($('start').value).getTime()||Date.now()),why:$('why').value.trim(),log:[]});
+  save();render();
+});
+const tips=['Verlass das Zimmer.','Mach etwas, das deinen Kopf beschäftigt.','Geh eine Runde raus.','Schreib oder ruf jemanden an.','Mach Liegestütze.','Leg das Handy in einen anderen Raum.'];
+let timer;
+function sos(h){
+  let n=90;$('count').textContent=n;
+  $('tip').textContent=tips[Math.floor(Math.random()*tips.length)];
+  $('sosWhy').textContent=h.why?'Dein Warum: '+h.why:'';
+  $('sos').showModal();clearInterval(timer);
+  const end=Date.now()+9e4;
+  timer=setInterval(()=>{n=Math.max(0,Math.ceil((end-Date.now())/1e3));$('count').textContent=n||'✓';if(!n)clearInterval(timer)},250);
+}
+$('sosClose').onclick=()=>$('sos').close();
+$('sos').addEventListener('close',()=>clearInterval(timer));
+$('backup').onclick=()=>navigator.clipboard.writeText(JSON.stringify(list)).then(()=>alert('Kopiert. Füg den Text z. B. in eine Notiz ein.'),()=>alert('Kopieren nicht möglich'));
+$('restore').onclick=()=>{
+  const t=prompt('Sicherungstext einfügen (ersetzt alle Ziele):');if(!t)return;
+  try{const d=JSON.parse(t);if(!Array.isArray(d)||!d.every(h=>h.name&&h.start&&h.goal&&Array.isArray(h.log)))throw 0;list=d;save();render()}
+  catch(e){alert('Das ist keine gültige Sicherung.')}
+};
+render();setInterval(tick,1000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
