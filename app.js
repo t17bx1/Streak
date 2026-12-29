@@ -4,14 +4,14 @@ const PRESETS=[['🛡️','Pornografie vermeiden'],['🧠','Masturbation reduzie
 const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
-const fresh=()=>({habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:''});
+const fresh=()=>({habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',gone:[],mod:0});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const habit=h=>({id:/^\w+$/.test(h.id)?h.id:uid(),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||'')}))});
+const habit=h=>({id:/^\w+$/.test(h.id)?h.id:uid(),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||'')}))});
 function clean(d){
   if(!d||!Array.isArray(d.habits))throw Error('ungültig');
   const f=fresh(),s={};for(const k in f)s[k]=d[k]??f[k];
-  s.habits=s.habits.map(habit);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
+  s.habits=s.habits.map(habit);s.mod=num(s.mod);s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
   for(const c of Object.values(s.checkins)){c.mood=num(c.mood,-1);c.urge=num(c.urge);c.at=num(c.at)}
   return s;
 }
@@ -29,8 +29,10 @@ function migrate(){
   return clean(s);
 }
 let S;try{S=read(KEY)?clean(read(KEY)):migrate()}catch(e){S=fresh()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern nicht möglich')}};
-save();
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern nicht möglich')}};
+const save=()=>{store();if(typeof queueSync==='function')queueSync()};
+const touch=()=>{S.mod=Date.now()};
+store();
 
 const $=q=>document.querySelector(q);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -67,14 +69,19 @@ function tree(d,color){
 
 /* Einrichtung */
 let step=0,draft={picks:[],own:'',date:dk(),target:30,why:S.motivation};
+function syncForm(){
+  if(cfg)return `<p>✓ Dieses Gerät ist verbunden.</p><p class="muted" id="sync">${esc(syncState)}</p>${btn('syncnow','Jetzt synchronisieren')}${btn('unlink','Gerät trennen','ghost')}`;
+  return `<p class="muted">Gleiche Daten auf iPhone und MacBook, verschlüsselt. Auf beiden Geräten denselben Schlüssel und dasselbe Passwort eingeben.</p><p><a href="https://github.com/settings/tokens/new?scopes=gist&description=Klar%20Sync" target="_blank" rel="noopener">1. Schlüssel bei GitHub erstellen ↗</a></p><input id="token" type="password" placeholder="2. Schlüssel (ghp_…)" autocomplete="off"><input id="pass" type="password" placeholder="3. Sync-Passwort (mind. 8 Zeichen)">${btn('link','Verbinden','pri')}<p class="muted" id="sync">${esc(syncState)}</p>`;
+}
 function onboarding(){
+  if(draft.link)return `<div class="ob"><h1>Gerät verbinden</h1><div class="obbody">${syncForm()}</div>${btn('linkview','Zurück','ghost')}</div>`;
   const pages=[
-    ['Werde klar.','Dein Ziel, dein Tempo. Alles bleibt auf deinem Handy.','<div class="orb"></div>'],
+    ['Werde klar.','Dein Ziel, dein Tempo. Deine Einträge bleiben privat.','<div class="orb"></div>'],
     ['Woran willst du arbeiten?','Du kannst mehrere wählen.',PRESETS.map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
     ['Seit wann?','Und welche Marke willst du zuerst knacken?',`<input id="date" type="date" max="${dk()}" value="${draft.date}"><div class="chips">${[7,30,90,365].map(n=>btn('target',n+' Tage','chip'+(draft.target===n?' on':''),n)).join('')}</div>`],
     ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`<textarea id="why" rows="5" placeholder="Ich will das, weil …">${esc(draft.why)}</textarea>`]];
   const [h,sub,body]=pages[step];
-  return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===3?'Starten':step?'Weiter':'Los geht\'s','pri')}${step?btn('prev','Zurück','ghost'):''}</div>`;
+  return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===3?'Starten':step?'Weiter':'Los geht\'s','pri')}${step?btn('prev','Zurück','ghost'):btn('linkview','Ich habe schon Daten auf einem anderen Gerät','ghost')}</div>`;
 }
 function readOb(){if($('#own'))draft.own=$('#own').value.trim();if($('#date'))draft.date=$('#date').value||dk();if($('#why'))draft.why=$('#why').value.trim()}
 
@@ -105,11 +112,12 @@ stats(){
 },
 me(){
   return `<h1>Dein Bereich</h1>
+  ${fold('🔄 iPhone & MacBook synchronisieren',syncForm())}
   ${card('Dein Warum',`<textarea id="why" rows="3" placeholder="Ich will das, weil …">${esc(S.motivation)}</textarea>${btn('savewhy','Speichern')}`)}
   ${card('Wenn–dann-Pläne',`<p class="muted">Entscheide jetzt, was du im schweren Moment tust.</p>${S.plans.map((p,i)=>`<div class="item"><span>Wenn <b>${esc(p.t)}</b>, dann ${esc(p.plan)}</span>${btn('delplan','✕','',i)}</div>`).join('')}<input id="pt" list="trig" placeholder="Wenn … (z. B. Langeweile)"><datalist id="trig">${TRIG.map(t=>`<option value="${t}">`).join('')}</datalist><input id="pp" placeholder="… dann mache ich">${btn('addplan','Plan hinzufügen')}`)}
   ${fold('⏰ Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
   ${fold('🚫 Seiten blockieren',`<p class="muted">Diese App kann nichts sperren. Das macht dein iPhone:</p><p>1. Bildschirmzeit → Beschränkungen → Webinhalte → Websites für Erwachsene einschränken.<br>2. Unter „Nie erlauben“ eigene Seiten eintragen.<br>3. Für die Bildersuche: App „CleanBrowsing“, Family Filter.</p>`+S.sites.map((s,i)=>`<div class="item"><span>${esc(s)}</span>${btn('delsite','✕','',i)}</div>`).join('')+`<input id="site" placeholder="Seite für deine Liste">${btn('addsite','Hinzufügen')}${btn('copysites','Liste kopieren')}`)}
-  ${fold('🔒 Daten & Sicherheit',`<p class="muted">Alles bleibt auf diesem Gerät. Kein Konto.</p><input id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Neue PIN (leer = aus)':'PIN festlegen'}">${btn('setpin','PIN übernehmen')}<p class="muted">Die PIN ist ein Sichtschutz, keine Verschlüsselung.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}
+  ${fold('🔒 Daten & Sicherheit',`<p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p><input id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Neue PIN (leer = aus)':'PIN festlegen'}">${btn('setpin','PIN übernehmen')}<p class="muted">Die PIN ist ein Sichtschutz, keine Verschlüsselung.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}
   ${card('',btn('sound',S.sound?'🔊 Töne an':'🔇 Töne aus'))}`;
 }};
 
@@ -156,6 +164,10 @@ function pause(){
 }
 
 const A={
+linkview:()=>{draft.link=!draft.link},
+link:async()=>{const t=$('#token').value.trim(),p=$('#pass').value;status('Verbinde …');try{await connect(t,p);draft.link=false;toast('Verbunden');render()}catch(e){status(e instanceof TypeError?'Keine Verbindung':e.message)}},
+syncnow:()=>{sync()},
+unlink:()=>{if(!confirm('Dieses Gerät trennen? Deine Daten bleiben hier.'))return;cfg=null;syncState='';localStorage.removeItem(SK)},
 go:v=>{tab=v},
 pick:v=>{readOb();draft.picks=draft.picks.includes(v)?draft.picks.filter(x=>x!==v):[...draft.picks,v]},
 target:v=>{readOb();draft.target=+v},
@@ -165,18 +177,18 @@ next:()=>{readOb();
   if(step<3){step++;return}
   const start=draft.date===dk()?Date.now():new Date(draft.date+'T00:00').getTime();
   const list=PRESETS.filter(p=>draft.picks.includes(p[1]));if(draft.own)list.push(['🎯',draft.own]);
-  S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,start,target:draft.target}));S.motivation=draft.why;save();party()},
+  S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,start,target:draft.target}));S.motivation=draft.why;touch();save();party()},
 pledge:()=>{S.pledges[dk()]=Date.now();save();party()},
 open:detail,
 add:()=>editor(),
 edit:()=>editor(find(opened)),
 emoji:v=>{readEditor();form.icon=v;drawEditor()},
 color:v=>{readEditor();form.color=+v;drawEditor()},
-savehabit:()=>{readEditor();if(!form.name)return toast('Gib dem Timer einen Namen');const i=S.habits.findIndex(h=>h.id===form.id),h=habit({...form,id:form.id||uid()});if(i<0)S.habits.push(h);else S.habits[i]=h;save();layer('');win()},
-del:()=>{const h=find(opened);if(confirm('„'+h.name+'“ wirklich löschen?')){S.habits=S.habits.filter(x=>x!==h);render.skip=true;save();layer('')}},
-addmark:()=>{const n=Math.floor(num($('#mark').value));if(n>0&&!S.marks.includes(n))S.marks.push(n);save();detail(opened)},
+savehabit:()=>{readEditor();if(!form.name)return toast('Gib dem Timer einen Namen');const i=S.habits.findIndex(h=>h.id===form.id),h=habit({...form,id:form.id||uid(),mod:Date.now()});if(i<0)S.habits.push(h);else S.habits[i]=h;save();layer('');win()},
+del:()=>{const h=find(opened);if(confirm('„'+h.name+'“ wirklich löschen?')){S.habits=S.habits.filter(x=>x!==h);S.gone.push(h.id);render.skip=true;save();layer('')}},
+addmark:()=>{const n=Math.floor(num($('#mark').value));if(n>0&&!S.marks.includes(n))S.marks.push(n);touch();save();detail(opened)},
 back:()=>layer(`<h1>Gut, dass du ehrlich bist.</h1><p class="muted">Dein Bestwert und dein Verlauf bleiben. Eine Versuchung allein zählt nicht.</p><textarea id="what" rows="3" placeholder="Was war los? (freiwillig)"></textarea>${btn('logback','Eintragen und neu starten','pri')}`),
-logback:()=>{const h=find(opened);h.history.push({at:Date.now(),ms:age(h),what:$('#what').value.trim()});h.start=Date.now();save();layer('');toast('Neuer Anlauf. Du weißt jetzt mehr als vorher.')},
+logback:()=>{const h=find(opened);h.history.push({at:Date.now(),ms:age(h),what:$('#what').value.trim()});h.start=h.mod=Date.now();save();layer('');toast('Neuer Anlauf. Du weißt jetzt mehr als vorher.')},
 checkin:()=>{const c=S.checkins[dk()];form={mood:c?.mood??-1,urge:c?.urge??0,tags:c?.tags||[]};drawCheckin()},
 mood:v=>{readCheck();form.mood=+v;drawCheckin()},
 tag:v=>{readCheck();form.tags=form.tags.includes(v)?form.tags.filter(x=>x!==v):[...form.tags,v];drawCheckin()},
@@ -185,11 +197,11 @@ sos:pause,
 survived:()=>{S.sos.push({at:Date.now()});save();layer('');party();toast('Stark. Welle überstanden.')},
 close:()=>layer(''),
 month:v=>{month=new Date(month.getFullYear(),month.getMonth()+ +v,1)},
-savewhy:()=>{S.motivation=$('#why').value.trim();save();toast('Gespeichert')},
-addplan:()=>{const t=$('#pt').value.trim(),plan=$('#pp').value.trim();if(!t||!plan)return toast('Beide Felder ausfüllen');S.plans.push({t,plan});save()},
-delplan:v=>{S.plans.splice(v,1);save()},
-addsite:()=>{const v=$('#site').value.trim();if(v)S.sites.push(v);save()},
-delsite:v=>{S.sites.splice(v,1);save()},
+savewhy:()=>{S.motivation=$('#why').value.trim();touch();save();toast('Gespeichert')},
+addplan:()=>{const t=$('#pt').value.trim(),plan=$('#pp').value.trim();if(!t||!plan)return toast('Beide Felder ausfüllen');S.plans.push({t,plan});touch();save()},
+delplan:v=>{S.plans.splice(v,1);touch();save()},
+addsite:()=>{const v=$('#site').value.trim();if(v){S.sites.push(v);touch()}save()},
+delsite:v=>{S.sites.splice(v,1);touch();save()},
 copysites:()=>copy(S.sites.join('\n')),
 ics:()=>{const t=($('#time').value||'20:00').replace(':',''),d=dk().replace(/-/g,'');
   const f=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//checkin//DE','BEGIN:VEVENT','UID:'+uid()+'@checkin','DTSTAMP:'+d+'T000000Z','DTSTART:'+d+'T'+t+'00','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Check-in','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Check-in','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -198,11 +210,11 @@ setpin:()=>{S.pin=$('#pin').value.trim();save();toast(S.pin?'PIN aktiv':'PIN aus
 unlock:()=>{if($('#unlock').value===S.pin)locked=false;else toast('PIN stimmt nicht')},
 export:()=>copy(JSON.stringify(S)),
 import:()=>{const t=prompt('Sicherung einfügen (ersetzt alles):');if(!t)return;try{S=clean(JSON.parse(t));save();toast('Importiert')}catch(e){toast('Keine gültige Sicherung')}},
-wipe:()=>{if(!confirm('Wirklich alle Daten löschen?'))return;try{[KEY,V2,V1].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},
+wipe:()=>{if(!confirm('Alle Daten auf diesem Gerät löschen? Die verschlüsselte Sync-Kopie bei GitHub bleibt.'))return;try{[KEY,V2,V1,SK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},
 sound:()=>{S.sound=!S.sound;save();click()}};
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}
-const rerender=['go','pick','target','prev','next','pledge','savehabit','del','logback','savecheck','survived','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound'];
+const rerender=['go','pick','target','prev','next','pledge','savehabit','del','logback','savecheck','survived','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;click();A[a](b.dataset.v);if(rerender.includes(a))render()});
 document.addEventListener('input',e=>{if(e.target.id==='urge')$('#uv').textContent=e.target.value});
-render();
+addEventListener('DOMContentLoaded',()=>{render();sync()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
