@@ -1,5 +1,5 @@
-const C='streak-v1';
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','icon.png']))));
+const C='klar-v2';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','style.css','app.js','icon.png']))));
 // Erst Netz (damit Updates ankommen), offline aus dem Cache
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
