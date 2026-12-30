@@ -53,10 +53,11 @@ const main=()=>S.habits.find(h=>h.icon==='🛡️')||S.habits[0];
 let ac;
 function tone(f,dur=.07,vol=.06,delay=0){
   if(!S.sound)return;
-  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';
+    if(!ac||ac.state==='closed')ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.frequency.value=f;g.gain.setValueAtTime(Math.min(.35,vol*3),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}
 }
-const click=()=>tone(520,.05,.04),win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,.07,i*.09));
+const click=()=>tone(880,.06,.05),win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,.07,i*.09));
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
 function party(){win();for(let i=0;i<40;i++){const e=document.createElement('i');e.className='spark';e.style.cssText=`--x:${Math.random()*340-170}px;--y:${-Math.random()*440-60}px;background:${COLORS[i%6]}`;document.body.append(e);setTimeout(()=>e.remove(),1100)}}
 
@@ -93,6 +94,17 @@ function onboarding(){
 }
 function readOb(){if($('#own'))draft.own=$('#own').value.trim();if($('#date'))draft.date=$('#date').value||dk();if($('#why'))draft.why=$('#why').value.trim()}
 
+/* Großer Timer auf der Startseite */
+function hero(h){
+  const d=days(h),n=next(h),R=88,C=2*Math.PI*R,p=Math.max(.02,Math.min(1,age(h)/DAY/(n||h.target))),a=p*2*Math.PI;
+  return `<button class="hero-timer" data-a="open" data-v="${h.id}" aria-label="${esc(h.name)}: ${d} Tage, Details öffnen">
+  <span class="pill">${h.icon} ${esc(h.name)}</span>
+  <span class="orbit"><span class="aura"></span><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff7ac3"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="${R}"/><circle class="arc" cx="100" cy="100" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/><circle class="knob" cx="${100+R*Math.sin(a)}" cy="${100-R*Math.cos(a)}" r="7"/></svg>
+  <span class="core"><i>🔥</i><em>${d}</em><u>${d===1?'Tag':'Tage'}</u></span></span>
+  <span class="units" data-units="${h.id}"><span><b></b>Std</span><span><b></b>Min</span><span><b></b>Sek</span></span>
+  <span class="goal">${n?`Noch <b>${n-d} ${n-d===1?'Tag':'Tage'}</b> bis Tag ${n}`:'Alle Meilensteine geschafft'} ›</span></button>
+  ${btn('backmain','Rückschlag eintragen','ghost')}`;
+}
 /* Hauptseiten */
 let tab='home',month=new Date(),locked=!!S.pin;
 const views={
@@ -100,7 +112,7 @@ home(){
   const t=dk(),c=S.checkins[t];
   const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<span class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></span>`}).join('');
   return `<h1>Timer</h1><div class="week">${week}</div>
-  ${main()?(h=>`<button class="timer" data-a="open" data-v="${h.id}" style="--c:${COLORS[h.color]}"><b>${esc(h.name)}</b><span class="dial">${ring(h,230)}<span><em>${days(h)}</em>${days(h)===1?'Tag':'Tage'}</span></span><strong data-live="${h.id}"></strong><small>${next(h)?`Noch ${next(h)-days(h)} ${next(h)-days(h)===1?'Tag':'Tage'} bis Tag ${next(h)}`:'Alle Meilensteine geschafft'} ›</small></button>${btn('backmain','Rückschlag eintragen','ghost')}`)(main()):card('',btn('add','Timer starten','pri'))}
+  ${main()?hero(main()):card('',btn('add','Timer starten','pri'))}
   ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
   ${btn('evening',J().days[t]?.closed?'✓ Tag abgeschlossen · ansehen':'Tag abschließen','glass')}`;
 },
@@ -111,11 +123,14 @@ stats(){
   const bars=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const c=S.checkins[dk(d)];return `<div>${c?c.urge:''}${c?`<i style="height:${c.urge*8+4}%"></i>`:'–'}<span>${d.toLocaleDateString('de-DE',{weekday:'short'})}</span></div>`}).join('');
   const count={};cs.slice(-30).forEach(([,c])=>c.tags?.forEach(t=>count[t]=(count[t]||0)+1));const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0];
   const top1=Math.max(0,...S.habits.map(best)),n=Object.keys(S.pledges).length;
-  const badges=[...S.marks.map(x=>['🏆',x+(x===1?' Tag':' Tage'),top1>=x]),['🤝','Erstes Versprechen',n>0],['📝','7 Check-ins',cs.length>=7],['⚡','10× Notfall',S.sos.length>=10]];
-  return `<h1>Verlauf</h1>${stats([[top1,'Beste Serie']])}
-  ${card('',`<div class="datebar">${btn('month','‹','mini',-1)}<b>${month.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b>${btn('month','›','mini',1)}</div><div class="cal">${cal}</div><p class="muted">✓ Versprechen · • Check-in · ↺ Rückschlag</p>`)}
+  const TIER={1:['✨','#5eead4'],3:['🌱','#4ade80'],7:['🔥','#fb923c'],14:['⚡','#facc15'],30:['🥉','#d9915b'],60:['🥈','#cbd5e1'],90:['🥇','#fbbf24'],180:['💎','#38bdf8'],365:['👑','#f472b6']};
+  const badges=[...S.marks.map(x=>[...(TIER[x]||['🎯','#a99cff']),x+(x===1?' Tag':' Tage'),top1>=x]),['🤝','#2dd4bf','Versprechen',n>0],['📝','#8b7bff','7 Check-ins',cs.length>=7],['🌊','#38bdf8','10× Notfall',S.sos.length>=10]];
+  const got=badges.filter(b=>b[3]).length,up=[...S.marks].sort((a,b)=>a-b).find(m=>m>top1);
+  return `<h1>Verlauf</h1>
+  ${card('',`<div class="bhead"><h2>Abzeichen</h2><span>${got} / ${badges.length}</span></div>${up?`<div class="bar"><i style="width:${top1/up*100}%"></i></div><p class="muted">Noch ${up-top1} ${up-top1===1?'Tag':'Tage'} bis zum nächsten Abzeichen</p>`:''}<div class="medals">${badges.map(([i,c,t,ok])=>`<div class="${ok?'got':''}" style="--c:${c}"><b><i>${i}</i></b>${t}</div>`).join('')}</div>`,'trophies')}
+  <div class="flame"><span>Beste Serie</span><b><i>🔥</i>${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
   ${card('Versuchung, letzte 7 Tage',`${cs.some(([k])=>k>=dk(Date.now()-6*DAY))?`<div class="chart">${bars}</div>`:'<p class="muted">Sobald du deinen Tag abschließt, erscheint hier der Verlauf.</p>'}${top&&top[1]>=3?`<p class="muted">In deinen Einträgen kam „${esc(top[0])}“ öfter vor.</p>`:''}`)}
-  ${card('Abzeichen',`<div class="badges">${badges.map(([i,t,ok])=>`<div class="${ok?'got':''}"><b>${ok?i:'🔒'}</b>${t}</div>`).join('')}</div>`)}`;
+  ${card('',`<div class="datebar">${btn('month','‹','mini',-1)}<b>${month.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b>${btn('month','›','mini',1)}</div><div class="cal">${cal}</div><p class="muted">✓ Versprechen · • Check-in · ↺ Rückschlag</p>`)}`;
 },
 me(){
   return `<h1>Dein Bereich</h1>
@@ -128,12 +143,14 @@ me(){
   ${card('',btn('sound',S.sound?'🔊 Töne an':'🔇 Töne aus'))}`;
 }};
 
-function live(){document.querySelectorAll('[data-live]').forEach(e=>{const h=find(e.dataset.live);if(!h)return;const x=Math.floor(age(h)/1000),z=n=>String(n).padStart(2,'0');e.innerHTML=`${Math.floor(x/86400)}<u>T</u> ${z(x/3600%24|0)}<u>h</u> ${z(x/60%60|0)}<u>m</u> ${z(x%60)}<u>s</u>`})}
+function live(){document.querySelectorAll('[data-units]').forEach(e=>{const h=find(e.dataset.units);if(!h)return;const x=Math.floor(age(h)/1000);[x/3600%24,x/60%60,x%60].forEach((v,i)=>e.children[i].firstChild.textContent=String(v|0).padStart(2,'0'))});
+  document.querySelectorAll('[data-live]').forEach(e=>{const h=find(e.dataset.live);if(!h)return;const x=Math.floor(age(h)/1000),z=n=>String(n).padStart(2,'0');e.innerHTML=`${Math.floor(x/86400)}<u>T</u> ${z(x/3600%24|0)}<u>h</u> ${z(x/60%60|0)}<u>m</u> ${z(x%60)}<u>s</u>`})}
 setInterval(live,1000);
 function render(){
   const app=$('#app'),nav=$('#nav'),ob=!S.habits.length&&!render.skip,view=locked?'lock':ob?'ob'+step:tab;
   nav.hidden=locked||ob;
-  if(view!==render.last){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');scrollTo(0,0);render.last=view}
+  if(view===render.last)app.classList.remove('enter');
+  else{app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');scrollTo(0,0);render.last=view}
   app.classList.toggle('wide',tab==='journal'&&!ob&&!locked);
   app.innerHTML=locked?lockScreen():ob?onboarding():views[tab]();
   nav.innerHTML=[['home','home','Timer'],['journal','book','Journal'],['sos','bolt','Notfall'],['stats','chart','Verlauf'],['me','user','Ich']].map(([k,i,t])=>btn(k==='sos'?'sos':'go',icon(i)+t,k===tab?'on':k==='sos'?'mid':'',k)).join('');
@@ -170,37 +187,59 @@ function drawEditor(){
 }
 function readEditor(){form.name=$('#name').value.trim();const d=$('#start').value;if(d&&d!==dk(form.start))form.start=d===dk()?Date.now():new Date(d+'T00:00').getTime();form.target=Math.max(1,num($('#target').value,30))}
 const HELP=[
-  ['💪','20 Liegestütze','Sofort, ohne nachzudenken. Danach noch 10, wenn der Drang bleibt.'],
-  ['🚿','Kalt duschen','30 Sekunden kalt reichen, um den Kopf umzuschalten.'],
-  ['🚪','Raum verlassen','Steh auf und geh dorthin, wo andere Leute sind.'],
-  ['📵','Handy weglegen','Leg es in ein anderes Zimmer und komm erst nach 10 Minuten zurück.',600],
-  ['🚶','Rausgehen','10 Minuten um den Block, ohne aufs Handy zu schauen.',600],
+  ['🏋️','Ab ins Gym','Tasche packen und los. Bist du erst da, ist die Welle vorbei.'],
+  ['💪','Push-up-Challenge','So viele saubere Liegestütze, wie du schaffst. Merk dir die Zahl und schlag sie beim nächsten Mal.'],
+  ['🦵','40 Kniebeugen','Langsam runter, explosiv hoch.'],
+  ['🥊','Schattenboxen','3 Minuten Jab, Cross, Haken. Deckung oben.',180],
+  ['🤸','Calisthenics-Satz','Dips am Stuhl, Liegestütze, Beinheben. Zwei Runden.'],
+  ['🧱','Plank-Rekord','Halte so lange du kannst. Ziel: eine Minute und mehr.',60],
+  ['🧘','Mobility','Hüfte, Schultern, Rücken. 5 Minuten in Ruhe.',300],
+  ['🏃','Lauf los','10 Minuten joggen, ohne aufs Handy zu schauen.',600],
+  ['🚶','Raus an die Luft','Eine Runde um den Block. Schau, was um dich herum passiert.',600],
+  ['🚴','Kurze Tour','Schnapp dir das Rad oder geh zügig eine große Runde.',900],
+  ['🚪','Raum verlassen','Raus aus dem Bett und dem Zimmer. Dahin, wo andere sind.'],
+  ['📵','Handy ins andere Zimmer','10 Minuten ohne. Du verpasst nichts.',600],
+  ['🚿','Kalt duschen','30 Sekunden kalt. Kopf neu gestartet.'],
   ['🧊','Kaltes Wasser ins Gesicht','Ein paar Mal, dann ein großes Glas trinken.'],
-  ['🦵','30 Kniebeugen','Langsam runter, schnell hoch.'],
-  ['🧱','Plank halten','So lange du kannst. Ziel: eine Minute.',60],
-  ['🌬️','Ruhig atmen','4 Sekunden ein, 6 Sekunden aus.',120],
-  ['📞','Jemanden anrufen','Ein Freund oder Familie. Du musst nicht erklären, warum.'],
-  ['🧹','Zimmer aufräumen','Fang mit einer Ecke an.',300],
-  ['🎧','Laut Musik hören','Ein Song, der dich pusht, und dabei bewegen.'],
-  ['🪥','Zähne putzen','Klingt komisch, holt dich aber aus dem Moment.'],
-  ['📖','5 Seiten lesen','Echtes Buch, nicht am Bildschirm.'],
-  ['🧠','Zurückrechnen','Von 300 in 7er-Schritten rückwärts.']];
-const CAT=[['all','Alle'],['body','Körper'],['head','Kopf'],['out','Weg hier']];
-const GROUP=['body','body','out','out','out','body','body','body','head','out','head','head','body','head','head'];
+  ['💧','Großes Glas Wasser','Langsam austrinken, im Stehen.'],
+  ['🍳','Etwas Gutes kochen','Zum Beispiel Hackfleisch mit Reis. Protein für den Aufbau.'],
+  ['🥤','Proteinshake machen','Kurz in die Küche, shaken, in Ruhe trinken.'],
+  ['📞','Kumpel anrufen','Einfach fragen, was geht. Du musst nichts erklären.'],
+  ['🤝','Treffen ausmachen','Schreib einem Kumpel, wann ihr euch seht oder trainiert.'],
+  ['👵','Familie überraschen','Ruf Oma oder Mama an oder setz dich kurz dazu.'],
+  ['🗣️','Englisch laut','Beschreib 1 Minute auf Englisch, was du heute gemacht hast.',60],
+  ['🦉','Eine Lektion Englisch','Eine Duolingo-Lektion, danach Handy weg.'],
+  ['🔤','5 neue Wörter','Schreib 5 englische Wörter auf Papier und bau Sätze damit.'],
+  ['🎙️','1-Minuten-Video','Nimm nur für dich auf, was gerade los ist. Ehrlich und kurz.',60],
+  ['📈','Trading-Regeln schreiben','Auf Papier: deine 3 wichtigsten Regeln für den nächsten Trade.'],
+  ['💡','Business-Idee','Schreib 3 Ideen auf. Schlechte zählen auch.'],
+  ['📱','App weiterdenken','Welche eine Sache würdest du als Nächstes bauen? Skizzier sie auf Papier.'],
+  ['🇦🇺','Reise planen','Schreib 3 Dinge auf, die du unterwegs erleben willst.'],
+  ['🚗','Zukunfts-Ich','Stell dir 2 Minuten deinen perfekten Dienstag vor. Was bringt dich heute näher dahin?',120],
+  ['🍪','Zettel-Mutprobe','Schreib etwas auf, das du dir noch nicht zutraust, und mach den ersten Schritt.'],
+  ['🎯','Eine offene Sache','Erledige jetzt das kleinste Ding auf deiner Liste.'],
+  ['🧹','5-Minuten-Reset','Zimmer aufräumen, Fenster auf.',300],
+  ['🛏️','Bett machen und raus','Bett machen, damit du dich nicht wieder reinlegst.'],
+  ['👕','Outfit fürs Gym','Leg alles für das nächste Training bereit.'],
+  ['📖','Bibel lesen','Ein Kapitel, am besten am Tisch statt im Bett.'],
+  ['🙏','Kurz beten','Sag ehrlich, was gerade los ist.'],
+  ['🎧','Pump-Song','Ein Song laut, dabei Bewegung. Nicht sitzen bleiben.'],
+  ['🙌','Dankbar für 3','Sag laut 3 Dinge, die heute gut waren.'],
+  ['🏆','Stolz-Liste','Schreib 3 Dinge auf, die du schon geschafft hast.'],
+  ['🌙','Früh ins Bett','Ist es spät? Handy raus aus dem Zimmer, Licht aus, morgen neu.'],
+  ['🌬️','Ruhig atmen','4 Sekunden ein, 6 Sekunden aus.',120]];
+const BREATHE=HELP.length-1;
 const ROUTINE=[['🚪','Steh auf','Raus aus dem Zimmer oder ans offene Fenster.',20],['💪','15 Liegestütze','Oder Kniebeugen. Gib alles.',45],['🧊','Kaltes Wasser','Ins Gesicht und über die Handgelenke.',30],['🌬️','Atme','4 Sekunden ein, 6 Sekunden aus.',60]];
-let cat='all',lastAct=-1,rstep=0;
-/* Was hat bisher am meisten geholfen? */
-function favorites(){const n={};S.sos.forEach(e=>{if(HELP[e.act])n[e.act]=(n[e.act]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>+x[0])}
-const tile=k=>btn('act',`<em>${HELP[k][0]}</em>${HELP[k][1]}`,'',k);
+let bag=[],lastAct=-1,rstep=0;
+/* Zufall ohne Wiederholung, bis alle einmal dran waren */
+function draw(){if(!bag.length)bag=HELP.map((_,i)=>i).filter(i=>i!==lastAct);return bag.splice(Math.random()*bag.length|0,1)[0]}
 function pause(){
-  const plan=S.plans[Math.floor(Math.random()*S.plans.length)],fav=favorites(),h=main();
-  layer(`<h1 class="center">Stopp. Atme kurz.</h1><p class="center muted">${h&&days(h)?`Du hast ${days(h)} ${days(h)===1?'Tag':'Tage'} aufgebaut. `:''}Der Drang ist eine Welle, sie geht vorbei.</p>
+  const plan=S.plans[Math.floor(Math.random()*S.plans.length)],h=main(),d=h?days(h):0,n=h&&next(h),won=S.sos.length;
+  layer(`<h1 class="center">Stopp. Atme kurz.</h1><p class="center muted">Der Drang ist eine Welle, sie geht vorbei.</p>
   <button class="sosbig" data-a="routine"><b>Sofort-Programm</b><small>4 Schritte · unter 3 Minuten · einfach folgen</small></button>
-  <div class="row">${btn('random','🎲 Zufall')}${btn('act','🌬️ Atmen','',8)}</div>
-  ${S.motivation?card('Dein Warum',`<p class="why">${esc(S.motivation)}</p>`):''}${plan?card('Dein Plan',`<p>Wenn <b>${esc(plan.t)}</b>, dann ${esc(plan.plan)}</p>`):''}
-  <h2 class="sec">${fav.length?'Hat dir schon geholfen':'Schnelle Ideen'}</h2><div class="help">${[...new Set([...fav,0,2,3,4])].slice(0,4).map(tile).join('')}</div>
-  ${more?`<h2 class="sec">Alle Ideen</h2><div class="chips">${CAT.map(([k,t])=>btn('cat',t,'chip'+(cat===k?' on':''),k)).join('')}</div><div class="help">${HELP.map((_,k)=>cat==='all'||GROUP[k]===cat?tile(k):'').join('')}</div>`:''}
-  ${btn('more',more?'Weniger zeigen':'Mehr Ideen','ghost')}`);
+  <div class="row">${btn('random','🎲 Zufall')}${btn('act','🌬️ Atmen','',BREATHE)}</div>
+  ${h?`<section class="stake"><p>Das steht auf dem Spiel</p><b><i>🔥</i>${d} ${d===1?'Tag':'Tage'}</b>${n?`<div class="bar"><i style="width:${Math.min(100,age(h)/DAY/n*100)}%"></i></div><small>Noch ${n-d} ${n-d===1?'Tag':'Tage'} bis Tag ${n}</small>`:''}${won?`<small>🌊 ${won} ${won===1?'Welle':'Wellen'} schon überstanden</small>`:''}</section>`:''}
+  ${S.motivation?card('Dein Warum',`<p class="why">${esc(S.motivation)}</p>`):''}${plan?card('Dein Plan',`<p>Wenn <b>${esc(plan.t)}</b>, dann ${esc(plan.plan)}</p>`):''}`);
 }
 function countdown(sec,end){
   const until=Date.now()+sec*1000,C=2*Math.PI*54;
@@ -209,7 +248,7 @@ function countdown(sec,end){
 const dial=icon=>`<div class="count-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" stroke-dasharray="${2*Math.PI*54}"/></svg><div><span>${icon}</span><b id="clock"></b></div></div>`;
 function act(k){
   lastAct=k;const[i,t,text,sec]=HELP[k];
-  layer(`<div class="center">${sec?dial(i):`<div class="bigicon">${i}</div>`}<h1>${t}</h1><p class="muted">${text}</p></div>${btn('rate','Gemacht','pri',k)}${btn('random','Etwas anderes')}${btn('sos','Alle Ideen','ghost')}`);
+  layer(`<div class="center">${sec?dial(i):`<div class="bigicon">${i}</div>`}<h1>${t}</h1><p class="muted">${text}</p></div>${btn('rate','Gemacht','pri',k)}${btn('random','Etwas anderes')}${btn('sos','Zurück','ghost')}`);
   if(sec)countdown(sec,win);
 }
 function routine(n){
@@ -239,12 +278,10 @@ pledge:()=>{const n=$('#sign').value.trim();if(!n)return toast('Schreib deinen N
 routine:()=>routine(0),
 rnext:()=>rstep<ROUTINE.length-1?routine(rstep+1):rate(-1),
 rate:v=>rate(+v),
-more:()=>{more=!more;const y=$('#layer').scrollTop;pause();$('#layer').scrollTop=y},
-cat:v=>{cat=v;const y=$('#layer').scrollTop;pause();$('#layer').scrollTop=y},
 result:v=>{const[k,r]=v.split('|').map(Number);
   if(!r){toast('Bleib dran. Probier noch etwas.');return pause()}
   S.sos.push({at:Date.now(),act:k,after:r});save();layer('');party();toast('Stark. Du hast die Welle geschafft.');render()},
-random:()=>{let k;do k=Math.floor(Math.random()*HELP.length);while(k===lastAct);act(k)},
+random:()=>act(draw()),
 act:v=>act(+v),
 open:detail,
 add:()=>editor(),
@@ -256,7 +293,7 @@ del:()=>{const h=find(opened);if(confirm('„'+h.name+'“ wirklich löschen?'))
 addmark:()=>{const n=Math.floor(num($('#mark').value));if(n>0&&!S.marks.includes(n))S.marks.push(n);touch();save();detail(opened)},
 back:()=>layer(`<h1>Gut, dass du ehrlich bist.</h1><p class="muted">Dein Bestwert und dein Verlauf bleiben. Eine Versuchung allein zählt nicht.</p><textarea id="what" rows="3" placeholder="Was war los? (freiwillig)"></textarea>${btn('logback','Eintragen und neu starten','pri')}`),
 logback:()=>{const h=find(opened);h.history.push({at:Date.now(),ms:age(h),what:$('#what').value.trim()});h.start=h.mod=Date.now();save();layer('');toast('Neuer Anlauf. Du weißt jetzt mehr als vorher.')},
-sos:()=>{more=false;pause()},
+sos:pause,
 close:()=>layer(''),
 month:v=>{month=new Date(month.getFullYear(),month.getMonth()+ +v,1)},
 savewhy:()=>{S.motivation=$('#why').value.trim();touch();save();toast('Gespeichert')},
