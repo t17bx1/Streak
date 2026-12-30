@@ -41,7 +41,8 @@ function merge(local,remote,first){
   const mine=first?local.habits.filter(h=>!names.has(h.name.toLowerCase())):local.habits;
   for(const h of [...remote.habits,...mine]){
     const o=map.get(h.id);if(!o){map.set(h.id,h);continue}
-    const win=h.mod>o.mod?h:o,hist=new Map([...o.history,...h.history].map(e=>[e.at,e]));
+    const win=h.mod>o.mod?h:o,lose=win===h?o:h,hist=new Map();
+    for(const e of [...lose.history,...win.history]){const x=hist.get(e.at)||{};hist.set(e.at,{...x,...Object.fromEntries(Object.entries(e).filter(([,v])=>v!==''))})}
     map.set(h.id,{...win,history:[...hist.values()].sort((a,b)=>a.at-b.at)});
   }
   const set=first||remote.mod>=local.mod?remote:local,other=set===remote?local:remote;
@@ -50,7 +51,9 @@ function merge(local,remote,first){
   const lj=local.journal,rj=remote.journal,days={...lj.days};
   for(const[k,d]of Object.entries(rj.days))days[k]=days[k]?mergeDay(days[k],d):d;
   const list=(first&&rj.habits.length)||(!first&&rj.mod>=lj.mod)?rj:lj;
-  return clean({...local,journal:{days,habits:list.habits,mod:list.mod},habits:[...map.values()].filter(h=>!gone.includes(h.id)),gone,checkins,
+  const reviews={...local.reviews};
+  for(const[k,r]of Object.entries(remote.reviews))if(!reviews[k]||r.at>=reviews[k].at)reviews[k]=r;
+  return clean({...local,reviews,journal:{days,habits:list.habits,mod:list.mod},habits:[...map.values()].filter(h=>!gone.includes(h.id)),gone,checkins,
     pledges:{...local.pledges,...remote.pledges},
     sos:[...new Map([...local.sos,...remote.sos].map(e=>[e.at,e])).values()].sort((a,b)=>a.at-b.at),
     mod:set.mod,opt:set.opt,claimed:{...local.claimed,...remote.claimed},motivation:set.motivation||(first?other.motivation:''),name:set.name||other.name,plans:set.plans,sites:set.sites,marks:set.marks});
