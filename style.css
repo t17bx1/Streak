@@ -118,7 +118,22 @@ h2 .ic,summary .ic{display:inline-block;width:18px;height:18px;margin:0 8px 0 0;
 .flame b{font-size:3.4rem;line-height:1.2}.flame i{display:inline-block;animation:flicker 1.6s ease-in-out infinite;transform-origin:bottom}@keyframes flicker{50%{transform:scale(1.14) rotate(-4deg)}}
 .flame span{font-size:.8rem;color:#9e9bb4}
 .bhead{display:flex;justify-content:space-between;align-items:center}.bhead h2{margin:0}.bhead span{padding:4px 12px;border-radius:99px;background:#342c66;font-size:.8rem;font-weight:700}
-.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin-top:16px;text-align:center;font-size:.74rem;color:#77748c}
-.medals b{display:grid;place-items:center;width:66px;height:72px;margin:0 auto 6px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#2a2737;font-size:1.7rem}
-.medals i{display:grid;place-items:center;width:58px;height:64px;clip-path:inherit;background:#17151f;font-style:normal;filter:grayscale(1);opacity:.4}
-.medals .got{color:#f6f5fb;font-weight:650}.medals .got b{background:linear-gradient(150deg,#fff,var(--c) 35%,color-mix(in srgb,var(--c) 45%,#000))}.medals .got i{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 45%,#1b1926),#17151f 80%);filter:none;opacity:1}
+.emblem{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:#201e2b;border:2px solid #ffffff12;color:#55526a}
+.emblem svg{width:30px;height:30px}
+.emblem.got{color:#fff;border-color:color-mix(in srgb,var(--c) 80%,#fff);background:radial-gradient(circle at 35% 25%,var(--c),color-mix(in srgb,var(--c) 35%,#14121c) 80%);box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.emblem.big{width:88px;height:88px}.emblem.big svg{width:52px;height:52px}
+.rank{display:flex;align-items:center;gap:16px;margin-top:16px}.rank>div{flex:1;min-width:0}.rank b{display:block;font-size:1.6rem}.rank small{display:block}
+.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;margin-top:20px;text-align:center;color:#77748c}.ranks .emblem{margin:0 auto 5px}.ranks b{display:block;font-size:.72rem;overflow-wrap:anywhere}.ranks small{font-size:.66rem}.ranks .got{color:#f6f5fb}
+.trophies h3{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#9e9bb4;margin:22px 0 4px}
+.extras>div{display:flex;align-items:center;gap:12px;background:#1e1c29;border-radius:16px;padding:10px 12px;margin-top:8px;color:#77748c}.extras .ic{margin:0;flex:none}.extras span{flex:1}.extras b{display:block;font-size:.9rem}.extras small{display:block;font-size:.75rem}.extras em{font-style:normal;font-size:.8rem;font-weight:700}.extras .got{color:#f6f5fb;background:#2a2554}.extras .got .ic,.extras .got em{color:#5eead4}
+.why-card{display:block;position:relative;overflow:hidden;width:100%;text-align:left;margin-top:14px;padding:24px 22px;border-radius:28px;border:1px solid #c4b5fd33;background:radial-gradient(90% 90% at 100% 0,#ff7ac340,transparent),radial-gradient(90% 100% at 0 100%,#2dd4bf2e,transparent),#1c1830}
+.why-card::after{content:"”";position:absolute;right:18px;top:-8px;font:800 7rem/1 Georgia,serif;color:#ffffff12}
+.why-card span{display:block}.why-card .eyebrow{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#c4b5fd}.why-card .quote{font-size:1.45rem;font-weight:750;line-height:1.3;letter-spacing:-.02em;margin-top:10px;overflow-wrap:anywhere}.why-card .edit{margin-top:14px;font-size:.85rem;font-weight:500;color:#9e9bb4}
+textarea.whyin{font-size:1.25rem;font-weight:650}
+.moodcard{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:22px;background:linear-gradient(135deg,#2b2455,#17151f 75%);border-color:#8b7bff55}
+.moodcard .face{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:18px;background:#ffffff0f;font-size:2rem}.moodcard .info{flex:1;min-width:0}.moodcard b,.moodcard small{display:block}.moodcard .bar{display:block;height:6px;margin:8px 0 0}.moodcard .go{font-size:1.6rem;color:#9e9bb4}
+.task.edit{touch-action:manipulation;transition:transform .28s cubic-bezier(.25,1.4,.4,1),box-shadow .2s,background .2s}
+.task.edit.drag{position:relative;z-index:3;transition:box-shadow .2s,background .2s;background:#342c66;box-shadow:0 14px 34px #000c,0 0 0 1px #8b7bff}
+#sortlist .task.edit:not(.drag){will-change:transform}
+.task .grip{width:36px;min-height:40px;padding:0;margin:0;flex:none;background:none;border:0;font-size:1.4rem;color:#9e9bb4;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.grip:active{transform:none}
+.task .mini{width:40px;min-height:40px}.task.edit input{flex:1;min-width:0;margin:0;min-height:44px}.task .mini.ok{background:#2dd4bf;color:#062b27}
