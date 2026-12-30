@@ -67,3 +67,12 @@ button.mini{width:44px;min-height:44px;padding:0;margin:0;flex:none}
 .wrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,22px);gap:2px;align-items:center;padding:6px 0;font-size:.85rem;border-top:1px solid #ffffff0d}.wrow i{font-style:normal;text-align:center;color:#ffffff2e}.wrow i.on{color:#a99cff}.wrow.head i{color:#9e9bb4;font-size:.7rem}
 nav button{min-width:0;flex:1}
 @media(min-width:900px){#app.wide{max-width:1000px}.cols{columns:2;column-gap:12px}.cols>.card{break-inside:avoid;margin:12px 0 0}}
+.timer{display:flex;flex-direction:column;align-items:center;gap:8px;background:#17151f;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:28px;padding:20px}
+.timer>b{font-size:1.2rem}.timer strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.dial{position:relative;display:block}.dial .ring{display:block;max-width:60vw;height:auto}.dial .ring text{display:none}
+.dial>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9e9bb4}.dial em{font-style:normal;font-size:4rem;font-weight:800;line-height:1;color:#f6f5fb}
+.sign{font-family:"Snell Roundhand","Segoe Script",cursive;font-size:1.9rem;text-align:center;min-height:72px}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.help button{margin:0;min-height:96px;font-size:.92rem}.help em{display:block;font-style:normal;font-size:1.8rem;margin-bottom:4px}
+.bigicon{font-size:5rem}
+nav button.mid{color:#ff8a8a}
+.line{width:100%;margin-top:12px;overflow:visible}.line line{stroke:#ffffff14}.line text{fill:#9e9bb4;font-size:10px}.line polyline{fill:none;stroke:#a99cff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px #8b7bff)}.line circle{fill:#2dd4bf}

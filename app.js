@@ -4,7 +4,7 @@ const PRESETS=[['🛡️','Pornografie vermeiden'],['🧠','Masturbation reduzie
 const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
-const fresh=()=>({habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
+const fresh=()=>({habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const habit=h=>({id:/^\w+$/.test(h.id)?h.id:uid(),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||'')}))});
@@ -18,7 +18,7 @@ function cleanJournal(j){
 function clean(d){
   if(!d||!Array.isArray(d.habits))throw Error('ungültig');
   const f=fresh(),s={};for(const k in f)s[k]=d[k]??f[k];
-  s.journal=cleanJournal(s.journal);s.habits=s.habits.map(habit);s.mod=num(s.mod);s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
+  s.journal=cleanJournal(s.journal);s.habits=s.habits.map(habit);s.mod=num(s.mod);s.name=String(s.name||'');s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
   for(const c of Object.values(s.checkins)){c.mood=num(c.mood,-1);c.urge=num(c.urge);c.at=num(c.at)}
   return s;
 }
@@ -47,6 +47,7 @@ const dk=(d=Date.now())=>{d=new Date(d);return new Date(d-d.getTimezoneOffset()*
 const age=h=>Math.max(0,Date.now()-h.start),days=h=>Math.floor(age(h)/DAY),best=h=>Math.max(days(h),0,...h.history.map(e=>Math.floor(e.ms/DAY)));
 const next=h=>[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).find(m=>m>days(h));
 const find=id=>S.habits.find(h=>h.id===id);
+const main=()=>S.habits.find(h=>h.icon==='🛡️')||S.habits[0];
 
 /* Töne (selbst erzeugt, keine Dateien) */
 let ac;
@@ -84,7 +85,7 @@ function onboarding(){
   if(draft.link)return `<div class="ob"><h1>Gerät verbinden</h1><div class="obbody">${syncForm()}</div>${btn('linkview','Zurück','ghost')}</div>`;
   const pages=[
     ['Werde klar.','Dein Ziel, dein Tempo. Deine Einträge bleiben privat.','<div class="orb"></div>'],
-    ['Woran willst du arbeiten?','Du kannst mehrere wählen.',PRESETS.map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
+    ['Woran willst du arbeiten?','Wähl dein wichtigstes Ziel.',PRESETS.map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
     ['Seit wann?','Und welche Marke willst du zuerst knacken?',`<input id="date" type="date" max="${dk()}" value="${draft.date}"><div class="chips">${[7,30,90,365].map(n=>btn('target',n+' Tage','chip'+(draft.target===n?' on':''),n)).join('')}</div>`],
     ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`<textarea id="why" rows="5" placeholder="Ich will das, weil …">${esc(draft.why)}</textarea>`]];
   const [h,sub,body]=pages[step];
@@ -99,9 +100,8 @@ home(){
   const t=dk(),c=S.checkins[t];
   const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<span class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></span>`}).join('');
   return `<h1>Timer</h1><div class="week">${week}</div>
-  ${S.pledges[t]?card('',`<b>✓ Versprechen für heute steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledge','Ich verspreche es mir','pri')}`)}
-  ${S.habits.map(h=>`<button class="habit" data-a="open" data-v="${h.id}" style="--c:${COLORS[h.color]}">${ring(h,76)}<span><b>${esc(h.name)}</b><strong data-live="${h.id}"></strong><small>${next(h)?`Noch ${next(h)-days(h)} ${next(h)-days(h)===1?'Tag':'Tage'} bis Tag ${next(h)}`:'Alle Meilensteine geschafft'}</small></span></button>`).join('')||card('','<p class="muted">Noch kein Timer. Leg deinen ersten an.</p>')}
-  ${btn('add','+ Neuer Timer','dashed')}
+  ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
+  ${main()?(h=>`<button class="timer" data-a="open" data-v="${h.id}" style="--c:${COLORS[h.color]}"><b>${esc(h.name)}</b><span class="dial">${ring(h,230)}<span><em>${days(h)}</em>${days(h)===1?'Tag':'Tage'}</span></span><strong data-live="${h.id}"></strong><small>${next(h)?`Noch ${next(h)-days(h)} ${next(h)-days(h)===1?'Tag':'Tage'} bis Tag ${next(h)}`:'Alle Meilensteine geschafft'}</small></button>`)(main()):card('',btn('add','Timer starten','pri'))}
   ${btn('checkin',c?`${MOODS[c.mood]||'✓'} Check-in erledigt · ändern`:'Wie war dein Tag? Check-in machen')}`;
 },
 stats(){
@@ -112,7 +112,7 @@ stats(){
   const count={};cs.slice(-30).forEach(([,c])=>c.tags?.forEach(t=>count[t]=(count[t]||0)+1));const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0];
   const top1=Math.max(0,...S.habits.map(best)),n=Object.keys(S.pledges).length;
   const badges=[...S.marks.map(x=>['🏆',x+' Tage',top1>=x]),['🤝','Erstes Versprechen',n>0],['📝','7 Check-ins',cs.length>=7],['⚡','10 Pausen',S.sos.length>=10]];
-  return `<h1>Verlauf</h1>${stats([[top1,'Beste Serie'],[n,'Versprechen'],[S.sos.length,'Pausen']])}
+  return `<h1>Verlauf</h1>${stats([[top1,'Beste Serie']])}
   ${card(month.toLocaleDateString('de-DE',{month:'long',year:'numeric'}),`<div class="cal">${cal}</div><p class="muted">✓ Versprechen · • Check-in · ↺ Rückschlag</p><div class="row">${btn('month','‹','',-1)}${btn('month','›','',1)}</div>`)}
   ${card('Versuchung, letzte 7 Tage',`<div class="chart">${bars}</div>${top&&top[1]>=3?`<p class="muted">In deinen Einträgen kam „${esc(top[0])}“ öfter vor.</p>`:''}`)}
   ${card('Abzeichen',`<div class="badges">${badges.map(([i,t,ok])=>`<div class="${ok?'got':''}"><b>${ok?i:'🔒'}</b>${t}</div>`).join('')}</div>`)}`;
@@ -136,7 +136,7 @@ function render(){
   if(view!==render.last){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');scrollTo(0,0);render.last=view}
   app.classList.toggle('wide',tab==='journal'&&!ob&&!locked);
   app.innerHTML=locked?`<h1>Klar</h1>${card('',`<input id="unlock" type="password" inputmode="numeric" placeholder="PIN">${btn('unlock','Öffnen','pri')}${btn('wipe','PIN vergessen: alles löschen','ghost')}`)}`:ob?onboarding():views[tab]();
-  nav.innerHTML=[['home','home','Timer'],['journal','book','Journal'],['sos','bolt','Pause'],['stats','chart','Verlauf'],['me','user','Ich']].map(([k,i,t])=>btn(k==='sos'?'sos':'go',icon(i)+t,k===tab?'on':k==='sos'?'mid':'',k)).join('');
+  nav.innerHTML=[['home','home','Timer'],['journal','book','Journal'],['sos','bolt','Notfall'],['stats','chart','Verlauf'],['me','user','Ich']].map(([k,i,t])=>btn(k==='sos'?'sos':'go',icon(i)+t,k===tab?'on':k==='sos'?'mid':'',k)).join('');
   live();
 }
 
@@ -149,7 +149,7 @@ function detail(id){
   ${stats([[best(h),'Bestwert'],[avg,'Schnitt'],[h.history.length,'Neustarts']])}
   ${card('Meilensteine',`<div class="path">${[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).map(m=>`<div class="${days(h)>=m?'got':m===n?'cur':''}"><i>${days(h)>=m?'✓':''}</i>Tag ${m}${m===h.target?' · dein Ziel':''}</div>`).join('')}</div><input id="mark" type="number" inputmode="numeric" min="1" placeholder="Eigener Meilenstein (Tage)">${btn('addmark','Hinzufügen')}`)}
   ${card('Rückschläge',h.history.slice(-5).reverse().map(e=>`<div class="item"><span>${new Date(e.at).toLocaleDateString('de-DE')} · nach ${Math.floor(e.ms/DAY)} Tagen${e.what?'<br><small class="muted">'+esc(e.what)+'</small>':''}</span></div>`).join('')||'<p class="muted">Keine eingetragen.</p>')}
-  ${btn('back','Rückschlag eintragen')}${btn('edit','Bearbeiten')}${btn('del','Timer löschen','ghost')}`);
+  ${btn('back','Rückschlag eintragen')}${btn('edit','Bearbeiten')}`);
 }
 function editor(h){
   form=h?{...h}:{id:'',name:'',icon:'🎯',color:S.habits.length%COLORS.length,start:Date.now(),target:30};drawEditor();
@@ -162,31 +162,54 @@ function drawCheckin(){
   layer(`<h1>Wie geht es dir?</h1><div class="row mood">${MOODS.map((x,i)=>`<button data-a="mood" data-v="${i}" class="${form.mood===i?'on':''}" aria-label="${MN[i]}">${x}</button>`).join('')}</div><p>Versuchung: <b id="uv">${form.urge}</b> von 10</p><input id="urge" type="range" min="0" max="10" value="${form.urge}" aria-label="Stärke der Versuchung"><p>Was war heute los?</p><p class="muted">Freiwillig. Das ist kein Rückschlag.</p><div class="chips">${TRIG.map(t=>btn('tag',t,'chip'+(form.tags.includes(t)?' on':''),t)).join('')}</div>${btn('savecheck','Speichern','pri')}`);
 }
 const readCheck=()=>{form.urge=num($('#urge').value)};
+const HELP=[
+  ['💪','20 Liegestütze','Sofort, ohne nachzudenken. Danach noch 10, wenn der Drang bleibt.'],
+  ['🚿','Kalt duschen','30 Sekunden kalt reichen, um den Kopf umzuschalten.'],
+  ['🚪','Raum verlassen','Steh auf und geh dorthin, wo andere Leute sind.'],
+  ['📵','Handy weglegen','Leg es in ein anderes Zimmer und komm erst nach 10 Minuten zurück.',600],
+  ['🚶','Rausgehen','10 Minuten um den Block, ohne aufs Handy zu schauen.',600],
+  ['🧊','Kaltes Wasser ins Gesicht','Ein paar Mal, dann ein großes Glas trinken.'],
+  ['🦵','30 Kniebeugen','Langsam runter, schnell hoch.'],
+  ['🧱','Plank halten','So lange du kannst. Ziel: eine Minute.',60],
+  ['🌬️','Ruhig atmen','4 Sekunden ein, 6 Sekunden aus.',120],
+  ['📞','Jemanden anrufen','Ein Freund oder Familie. Du musst nicht erklären, warum.'],
+  ['🧹','Zimmer aufräumen','Fang mit einer Ecke an.',300],
+  ['🎧','Laut Musik hören','Ein Song, der dich pusht, und dabei bewegen.'],
+  ['🪥','Zähne putzen','Klingt komisch, holt dich aber aus dem Moment.'],
+  ['📖','5 Seiten lesen','Echtes Buch, nicht am Bildschirm.'],
+  ['🧠','Zurückrechnen','Von 300 in 7er-Schritten rückwärts.']];
 function pause(){
   const plan=S.plans[Math.floor(Math.random()*S.plans.length)];
-  layer(`<h1 class="center">Die Welle geht vorbei.</h1><p class="center muted">Ein Drang steigt an und flacht wieder ab. Du musst nur darauf surfen.</p><div class="breath"><span id="phase">Ein</span></div><div class="wave"><svg viewBox="0 0 800 80" preserveAspectRatio="none"><path d="M0 40Q50 0 100 40T200 40T300 40T400 40T500 40T600 40T700 40T800 40V80H0Z"/></svg></div><div class="big center" id="clock">2:00</div>
+  layer(`<h1 class="center">Stopp. Du schaffst das.</h1><p class="center muted">Der Drang geht vorbei. Such dir eine Sache aus und mach sie jetzt.</p>${btn('random','🎲 Sag mir, was ich tun soll','pri')}
   ${S.motivation?card('Dein Warum',`<p>${esc(S.motivation)}</p>`):''}${plan?card('Dein Plan',`<p>Wenn <b>${esc(plan.t)}</b>, dann ${esc(plan.plan)}</p>`):''}
-  ${card('Mach jetzt eins davon','<p>Raum wechseln · Handy weglegen · kaltes Wasser trinken · 10 Liegestütze · kurz raus</p>')}${btn('survived','Ich hab\'s geschafft','pri')}`);
-  const start=Date.now();let last='';
-  timer=setInterval(()=>{const s=(Date.now()-start)/1000,r=Math.max(0,Math.ceil(120-s)),p=s%10<4?'Ein':'Aus';$('#clock').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');if(p!==last){$('#phase').textContent=p;tone(p==='Ein'?392:262,.9,.04);last=p}if(!r){clearInterval(timer);win()}},200);
+  <div class="help">${HELP.map(([i,t],k)=>btn('act',`<em>${i}</em>${t}`,'',k)).join('')}</div>`);
 }
-
+let lastAct=-1;
+function act(k){
+  lastAct=k;const[i,t,text,sec]=HELP[k];
+  layer(`<div class="center"><div class="bigicon">${i}</div><h1>${t}</h1><p class="muted">${text}</p>${sec?'<div class="big" id="clock"></div>':''}</div>${btn('survived','Geschafft, mir geht es besser','pri')}${btn('random','Noch schwierig, gib mir was anderes')}${btn('sos','Alle Ideen','ghost')}`);
+  if(!sec)return;
+  const end=Date.now()+sec*1000,t2=()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));$('#clock').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');if(!r){clearInterval(timer);win()}};t2();timer=setInterval(t2,250);
+}
 const A={
 linkview:()=>{draft.link=!draft.link},
 link:async()=>{const t=$('#token').value.trim(),p=$('#pass').value;status('Verbinde …');try{await connect(t,p);draft.link=false;toast('Verbunden');render()}catch(e){status(e instanceof TypeError?'Keine Verbindung':e.message)}},
 syncnow:()=>{sync()},
 unlink:()=>{if(!confirm('Dieses Gerät trennen? Deine Daten bleiben hier.'))return;cfg=null;syncState='';localStorage.removeItem(SK)},
 go:v=>{tab=v},
-pick:v=>{readOb();draft.picks=draft.picks.includes(v)?draft.picks.filter(x=>x!==v):[...draft.picks,v]},
+pick:v=>{readOb();draft.picks=[v];draft.own=''},
 target:v=>{readOb();draft.target=+v},
 prev:()=>{readOb();step--},
 next:()=>{readOb();
   if(step===1&&!draft.picks.length&&!draft.own)return toast('Wähl mindestens ein Ziel');
   if(step<3){step++;return}
   const start=draft.date===dk()?Date.now():new Date(draft.date+'T00:00').getTime();
-  const list=PRESETS.filter(p=>draft.picks.includes(p[1]));if(draft.own)list.push(['🎯',draft.own]);
+  const list=PRESETS.filter(p=>draft.picks.includes(p[1]));if(draft.own)list.splice(0,list.length,['🎯',draft.own]);
   S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,start,target:draft.target}));S.motivation=draft.why;touch();save();party()},
-pledge:()=>{S.pledges[dk()]=Date.now();save();party()},
+pledgeview:()=>layer(`<h1>Dein Versprechen</h1><p>„Heute bleibe ich bei meinem Ziel.“</p><p class="muted">Unterschreib mit deinem Namen.</p><input id="sign" class="sign" placeholder="Dein Name" value="${esc(S.name)}" autocomplete="off">${btn('pledge','Versprechen','pri')}`),
+pledge:()=>{const n=$('#sign').value.trim();if(!n)return toast('Schreib deinen Namen hin');if(n!==S.name){S.name=n;touch()}S.pledges[dk()]=Date.now();save();layer('');party()},
+random:()=>{let k;do k=Math.floor(Math.random()*HELP.length);while(k===lastAct);act(k)},
+act:v=>act(+v),
 open:detail,
 add:()=>editor(),
 edit:()=>editor(find(opened)),
