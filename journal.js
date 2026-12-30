@@ -47,32 +47,28 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('keydown',e=>{const g=e.target.closest?.('.grip');if(!g||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();
   const id=g.parentElement.dataset.id,i=J().habits.findIndex(h=>h.id===id);moveHabit(i,i+(e.key==='ArrowUp'?-1:1));render();$(`[data-id="${id}"] .grip`)?.focus()});
 function dayPage(d){
-  const hs=J().habits,total=hs.length+d.goals.length,n=hs.filter(h=>d.done[h.id]).length+d.goals.filter(g=>g.done).length;
-  const next=hs.find(h=>!d.done[h.id])?.name||d.goals.find(g=>!g.done)?.t;
+  const hs=J().habits,task=S.opt.task,total=hs.length+d.goals.length+(task?1:0),n=hs.filter(h=>d.done[h.id]).length+d.goals.filter(g=>g.done).length+(task&&d.done.daily?1:0);
+  const next=hs.find(h=>!d.done[h.id])?.name||d.goals.find(g=>!g.done)?.t||(task&&!d.done.daily?taskFor(jDate):'');
   return `<section class="card hero"><h2>Dein Fortschritt</h2><b class="count">${n} von ${total} erledigt</b><div class="bar"><i style="width:${total?n/total*100:0}%"></i></div><p class="muted">${!total?'Leg unten deine erste Gewohnheit an.':next?'Als Nächstes: '+esc(next):'Alles erledigt. Stark!'}</p></section>
   <div class="cols">
   ${card(icon('check')+' Gewohnheiten',(jEdit?`<div id="sortlist">${hs.map(editRow).join('')}</div>${hs.length>1?'<p class="muted">Zum Verschieben am Griff ziehen.</p>':''}`:hs.map(h=>check(d.done[h.id],'jhabit',h.id,h.name)).join(''))
     +(jEdit||!hs.length?adder('newh','jaddh','Gewohnheit hinzufügen')+`<textarea id="bulk" rows="4" placeholder="Oder ganze Liste einfügen: eine pro Zeile"></textarea>${btn('jbulk','Liste übernehmen')}`:'')
     +(hs.length?btn('jedit',jEdit?'Fertig':'Liste bearbeiten','ghost'):''))}
-  ${card(icon('target')+' Tagesziele',d.goals.map(g=>check(g.done,'jgoal',g.id,g.t,g.old?'Von vorher übernommen':'',btn('jdelg','✕','mini',g.id))).join('')+adder('newg','jaddg','Ein Ziel für diesen Tag'))}
+  ${card(icon('target')+' Tagesziele',(task?`<div class="daily">${check(d.done.daily,'jhabit','daily',taskFor(jDate),'🎲 Aufgabe des Tages')}</div>`:'')+d.goals.map(g=>check(g.done,'jgoal',g.id,g.t,g.old?'Von vorher übernommen':'',btn('jdelg','✕','mini',g.id))).join('')+adder('newg','jaddg','Ein Ziel für diesen Tag'))}
   </div>`;
 }
-/* Abend-Ablauf: Stimmung, Rückblick, Morgen */
+/* Wie war dein Tag: nur Stimmung, Versuchung, Auslöser */
 let eve={};
 function evening(k){
   jDate=k;const c=S.checkins[k];
-  eve={k,step:0,mood:c?.mood??-1,urge:c?.urge??0,tags:[...(c?.tags||[])]};drawEvening();
+  eve={k,mood:c?.mood??-1,urge:c?.urge??0,tags:[...(c?.tags||[])]};drawEvening();
 }
 function drawEvening(){
-  const d=day(eve.k),head=`<div class="dots">${[0,1,2].map(i=>`<i class="${i<=eve.step?'on':''}"></i>`).join('')}</div>`;
-  if(eve.step===0)return layer(head+`<h1>Wie war dein Tag?</h1><div class="row mood">${MOODS.map((x,i)=>`<button data-a="emood" data-v="${i}" class="${eve.mood===i?'on':''}" aria-label="${MN[i]}">${x}</button>`).join('')}</div><p>Stärkste Versuchung: <b id="uv">${eve.urge}</b> von 10</p><input id="urge" type="range" min="0" max="10" value="${eve.urge}" aria-label="Stärke der Versuchung"><div class="ends"><span>keine</span><span>sehr stark</span></div><p>Was war los?</p><p class="muted">Freiwillig. Das ist kein Rückschlag.</p><div class="chips">${TRIG.map(t=>btn('etag',t,'chip'+(eve.tags.includes(t)?' on':''),t)).join('')}</div>${btn('enext','Weiter','pri')}`);
-  if(eve.step===1)return layer(head+`<h1>Kurzer Rückblick</h1><p class="muted">Alles freiwillig, wird sofort gespeichert.</p><h2>Was lief gut?</h2>${area('good','Was lief gut','Was ist dir gelungen?',d.good)}<h2 class="sec">Was lief nicht gut?</h2>${area('bad','Was lief nicht gut','Was nimmst du mit?',d.bad,2)}<h2 class="sec">Dankbar für</h2>${area('thanks0','Dankbarkeit','Eine Sache reicht',d.thanks[0],2)}${btn('enext','Weiter','pri')}${btn('eprev','Zurück','ghost')}`);
-  const t=J().days[shift(eve.k,1)]?.goals||[];
-  layer(head+`<h1>Was steht morgen an?</h1>${t.map(g=>`<div class="item"><span>${esc(g.t)}</span></div>`).join('')}${adder('newt','eaddt','Ein Ziel für morgen')}${btn('efinish',d.closed?'Fertig':'Tag abschließen','pri')}${btn('eprev','Zurück','ghost')}`);
+  layer(`<h1>Wie war dein Tag?</h1><div class="row mood">${MOODS.map((x,i)=>`<button data-a="emood" data-v="${i}" class="${eve.mood===i?'on':''}" aria-label="${MN[i]}">${x}</button>`).join('')}</div><p>Stärkste Versuchung: <b id="uv">${eve.urge}</b> von 10</p><input id="urge" type="range" min="0" max="10" value="${eve.urge}" aria-label="Stärke der Versuchung"><div class="ends"><span>keine</span><span>sehr stark</span></div><p>Was war los?</p><p class="muted">Freiwillig. Das ist kein Rückschlag.</p><div class="chips">${TRIG.map(t=>btn('etag',t,'chip'+(eve.tags.includes(t)?' on':''),t)).join('')}</div>${btn('efinish','Speichern','pri')}`);
 }
 function saveMood(){
   eve.urge=num($('#urge').value);
-  if(eve.mood>=0||eve.urge||eve.tags.length){S.checkins[eve.k]={mood:eve.mood,urge:eve.urge,tags:eve.tags,at:Date.now()};save()}
+  S.checkins[eve.k]={mood:eve.mood,urge:eve.urge,tags:eve.tags,at:Date.now()};save();
 }
 function reviewPage(d){
   const tm=shift(jDate,1),t=J().days[tm]?.goals||[];
@@ -83,7 +79,7 @@ function reviewPage(d){
   ${card('Was lief nicht gut?',area('bad','Was lief nicht gut','Was nimmst du daraus mit?',d.bad))}
   ${card('Notizen',area('notes','Notizen','Gedanken, Erlebnisse, Erinnerungen',d.notes,4))}
   ${card('Ziele für den nächsten Tag',t.map(g=>`<div class="item"><span>${esc(g.t)}</span>${btn('jdelt','✕','',g.id)}</div>`).join('')+adder('newt','jaddt','Ein Ziel für morgen'))}
-  </div><p class="muted center">Alles wird beim Tippen gespeichert.</p>${btn('jevening',d.closed?'✓ Tag abgeschlossen · ändern':'Tag abschließen',d.closed?'':'pri')}`;
+  </div><p class="muted center">Alles wird beim Tippen gespeichert.</p>`;
 }
 const firstDay=()=>Object.keys(J().days).filter(k=>Object.keys(J().days[k].done).length||J().days[k].goals.some(g=>g.done)).sort()[0];
 /* Erledigt-Quote als Linie, je Tag oder je Woche */
@@ -136,10 +132,7 @@ evening:()=>evening(dk()),
 jevening:()=>evening(jDate),
 emood:v=>{eve.urge=num($('#urge').value);eve.mood=+v;drawEvening()},
 etag:v=>{eve.urge=num($('#urge').value);eve.tags=eve.tags.includes(v)?eve.tags.filter(x=>x!==v):[...eve.tags,v];drawEvening()},
-enext:()=>{if(eve.step===0)saveMood();eve.step++;drawEvening();$('#layer').scrollTop=0},
-eprev:()=>{eve.step--;drawEvening()},
-eaddt:()=>{const t=val('newt');if(t){edit(shift(eve.k,1),d=>d.goals.push({id:uid(),t,done:false}));drawEvening()}},
-efinish:()=>{const was=day(eve.k).closed;if(was)SFX.save();else{edit(eve.k,d=>d.closed=true);party('night');toast('Tag abgeschlossen. Gute Nacht.')}layer('');render()}});
+efinish:()=>{saveMood();const was=day(eve.k).closed;if(was)SFX.save();else{edit(eve.k,d=>d.closed=true);party('night')}toast('Gespeichert');layer('');render()}});
 rerender.push('jrange','jtab','jday','jopen','jedit','jhabit','jgoal','jaddh','jbulk','jren','jrenok','jdelh','jaddg','jdelg','jaddt','jdelt');
 document.addEventListener('input',e=>{const f=e.target.dataset?.j;if(!f)return;edit(jDate,d=>{if(f.startsWith('thanks'))d.thanks[+f.slice(6)]=e.target.value;else d[f]=e.target.value})});
 document.addEventListener('keydown',e=>{const a=e.target.dataset?.enter;if(a&&e.key==='Enter'){e.preventDefault();A[a]();render();document.getElementById(e.target.id)?.focus()}});
