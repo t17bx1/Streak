@@ -1,0 +1,75 @@
+/* Tagesjournal: Gewohnheiten, Tagesziele, Rückblick, Woche */
+let jTab='day',jDate=dk(),jEdit=false;
+const J=()=>S.journal;
+const shift=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dk(d)};
+const emptyDay=()=>({done:{},goals:[],thanks:['','',''],good:'',bad:'',notes:'',closed:false,carried:false,mod:0});
+/* Liefert den Tag; offene Ziele vom letzten Tag kommen heute mit, gespeichert erst beim Ändern */
+function day(k){
+  const d=structuredClone(J().days[k]||emptyDay());
+  if(k===dk()&&!d.carried){
+    const prev=Object.keys(J().days).filter(x=>x<k&&J().days[x].goals.length).sort().pop();
+    if(prev)for(const g of J().days[prev].goals)if(!g.done&&!d.goals.some(x=>x.id===g.id))d.goals.push({...g,old:true});
+  }
+  return d;
+}
+function edit(k,fn){const d=day(k);fn(d);if(k===dk())d.carried=true;d.mod=Date.now();J().days[k]=d;save()}
+const listChanged=()=>{J().mod=Date.now();save()};
+const check=(done,a,v,title,sub='',extra='')=>`<div class="task${done?' done':''}"><button class="box" data-a="${a}" data-v="${esc(v)}" role="checkbox" aria-checked="${done}" aria-label="${esc(title)}">${done?'✓':''}</button><span>${esc(title)}${sub?`<small>${sub}</small>`:''}</span>${extra}</div>`;
+const adder=(id,a,ph)=>`<div class="row add"><input id="${id}" placeholder="${ph}" data-enter="${a}">${btn(a,'+','plus')}</div>`;
+const area=(f,label,ph,val,rows=3)=>`<textarea rows="${rows}" data-j="${f}" aria-label="${label}" placeholder="${ph}">${esc(val)}</textarea>`;
+
+function dayPage(d){
+  const hs=J().habits,total=hs.length+d.goals.length,n=hs.filter(h=>d.done[h.id]).length+d.goals.filter(g=>g.done).length;
+  const next=hs.find(h=>!d.done[h.id])?.name||d.goals.find(g=>!g.done)?.t;
+  return `<section class="card hero"><h2>Dein Fortschritt</h2><b class="count">${n} von ${total} erledigt</b><div class="bar"><i style="width:${total?n/total*100:0}%"></i></div><p class="muted">${!total?'Leg unten deine erste Gewohnheit an.':next?'Als Nächstes: '+esc(next):'Alles erledigt. Stark!'}</p></section>
+  <div class="cols">
+  ${card('✦ Gewohnheiten',(hs.map((h,i)=>check(d.done[h.id],'jhabit',h.id,h.name,'',jEdit?btn('jup','↑','mini',i)+btn('jdelh','✕','mini',h.id):'')).join(''))
+    +(jEdit||!hs.length?adder('newh','jaddh','Gewohnheit hinzufügen')+`<textarea id="bulk" rows="4" placeholder="Oder ganze Liste einfügen: eine pro Zeile"></textarea>${btn('jbulk','Liste übernehmen')}`:'')
+    +(hs.length?btn('jedit',jEdit?'Fertig':'Liste bearbeiten','ghost'):''))}
+  ${card('◎ Tagesziele',d.goals.map(g=>check(g.done,'jgoal',g.id,g.t,g.old?'Von vorher übernommen':'',btn('jdelg','✕','mini',g.id))).join('')+adder('newg','jaddg','Ein Ziel für diesen Tag'))}
+  </div>`;
+}
+function reviewPage(d){
+  const tm=shift(jDate,1),t=J().days[tm]?.goals||[];
+  return `<div class="cols">
+  ${card('♡ Dankbarkeit',['Ein Mensch, ein Moment, etwas Kleines','Was hat dir gutgetan?','Worüber hast du dich gefreut?'].map((p,i)=>area('thanks'+i,'Dankbarkeit '+(i+1),p,d.thanks[i],2)).join(''))}
+  ${card('↗ Was lief gut?',area('good','Was lief gut','Was ist dir gelungen?',d.good))}
+  ${card('↘ Was lief nicht gut?',area('bad','Was lief nicht gut','Was nimmst du daraus mit?',d.bad))}
+  ${card('✎ Notizen',area('notes','Notizen','Gedanken, Erlebnisse, Erinnerungen',d.notes,4))}
+  ${card('→ Ziele für den nächsten Tag',t.map(g=>`<div class="item"><span>${esc(g.t)}</span>${btn('jdelt','✕','',g.id)}</div>`).join('')+adder('newt','jaddt','Ein Ziel für morgen'))}
+  </div>${btn('jclose',d.closed?'✓ Tag abgeschlossen':'Tag abschließen',d.closed?'':'pri')}`;
+}
+function weekPage(){
+  const keys=[...Array(7)].map((_,i)=>shift(dk(),i-6)),ds=keys.map(k=>J().days[k]),hs=J().habits;
+  const used=ds.filter(d=>d&&(Object.keys(d.done).length||d.closed)),done=used.reduce((a,d)=>a+hs.filter(h=>d.done[h.id]).length,0);
+  const goals=ds.flatMap(d=>d?.goals||[]);
+  return `${stats([[used.length&&hs.length?Math.round(done/(used.length*hs.length)*100)+'%':'–','Gewohnheiten'],[goals.filter(g=>g.done).length+'/'+goals.length,'Tagesziele'],[ds.filter(d=>d?.closed).length+'/7','Abgeschlossen']])}
+  ${card('Deine Woche',`<div class="wrow head"><span></span>${keys.map(k=>`<i>${new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}</i>`).join('')}</div>`+(hs.map(h=>`<div class="wrow"><span>${esc(h.name)}</span>${ds.map(d=>`<i class="${d?.done[h.id]?'on':''}">${d?.done[h.id]?'●':'○'}</i>`).join('')}</div>`).join('')||'<p class="muted">Noch keine Gewohnheiten.</p>'))}
+  ${card('Frühere Einträge',Object.keys(J().days).filter(k=>k<=dk()&&J().days[k].mod).sort().reverse().slice(0,30).map(k=>btn('jopen',new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+(J().days[k].closed?' ✓':''),'',k)).join('')||'<p class="muted">Noch keine.</p>')}`;
+}
+views.journal=()=>{
+  const d=day(jDate),seg=[['day','Tag'],['review','Rückblick'],['week','Woche']].map(([k,t])=>btn('jtab',t,jTab===k?'sel':'',k)).join('');
+  return `<h1>Journal</h1><div class="seg">${seg}</div>
+  ${jTab==='week'?'':`<div class="datebar">${btn('jday','‹','mini',-1)}<b>${jDate===dk()?'Heute, ':''}${new Date(jDate+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</b>${btn('jday','›','mini',1)}</div>`}
+  ${jTab==='day'?dayPage(d):jTab==='review'?reviewPage(d):weekPage()}`;
+};
+const val=id=>$('#'+id)?.value.trim();
+Object.assign(A,{
+jtab:v=>{jTab=v},
+jday:v=>{const k=shift(jDate,+v);if(k<=dk())jDate=k},
+jopen:v=>{jDate=v;jTab='review';scrollTo(0,0)},
+jedit:()=>{jEdit=!jEdit},
+jhabit:v=>{edit(jDate,d=>{if(d.done[v])delete d.done[v];else{d.done[v]=1;tone(660,.12,.06)}})},
+jgoal:v=>{edit(jDate,d=>{const g=d.goals.find(g=>g.id===v);g.done=!g.done;if(g.done)tone(660,.12,.06)})},
+jaddh:()=>{const n=val('newh');if(n){J().habits.push({id:uid(),name:n});listChanged()}},
+jbulk:()=>{const have=new Set(J().habits.map(h=>h.name.toLowerCase()));for(const n of ($('#bulk').value||'').split('\n').map(x=>x.trim()).filter(Boolean))if(!have.has(n.toLowerCase())){have.add(n.toLowerCase());J().habits.push({id:uid(),name:n})}listChanged()},
+jup:v=>{const i=+v,h=J().habits;if(i){[h[i-1],h[i]]=[h[i],h[i-1]];listChanged()}},
+jdelh:v=>{if(confirm('Gewohnheit löschen?')){J().habits=J().habits.filter(h=>h.id!==v);listChanged()}},
+jaddg:()=>{const t=val('newg');if(t)edit(jDate,d=>d.goals.push({id:uid(),t,done:false}))},
+jdelg:v=>{edit(jDate,d=>d.goals=d.goals.filter(g=>g.id!==v))},
+jaddt:()=>{const t=val('newt');if(t)edit(shift(jDate,1),d=>d.goals.push({id:uid(),t,done:false}))},
+jdelt:v=>{edit(shift(jDate,1),d=>d.goals=d.goals.filter(g=>g.id!==v))},
+jclose:()=>{const was=day(jDate).closed;edit(jDate,d=>d.closed=!was);if(!was){party();toast('Tag abgeschlossen. Gute Nacht.')}}});
+rerender.push('jtab','jday','jopen','jedit','jhabit','jgoal','jaddh','jbulk','jup','jdelh','jaddg','jdelg','jaddt','jdelt','jclose');
+document.addEventListener('input',e=>{const f=e.target.dataset?.j;if(!f)return;edit(jDate,d=>{if(f.startsWith('thanks'))d.thanks[+f.slice(6)]=e.target.value;else d[f]=e.target.value})});
+document.addEventListener('keydown',e=>{const a=e.target.dataset?.enter;if(a&&e.key==='Enter'){A[a]();render();document.getElementById(e.target.id)?.focus()}});

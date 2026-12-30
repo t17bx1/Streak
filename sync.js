@@ -35,7 +35,10 @@ function merge(local,remote,first){
   const set=first||remote.mod>=local.mod?remote:local,other=set===remote?local:remote;
   const checkins={...local.checkins};
   for(const[k,c]of Object.entries(remote.checkins))if(!checkins[k]||c.at>=checkins[k].at)checkins[k]=c;
-  return clean({...local,habits:[...map.values()].filter(h=>!gone.includes(h.id)),gone,checkins,
+  const lj=local.journal,rj=remote.journal,days={...lj.days};
+  for(const[k,d]of Object.entries(rj.days))if(!days[k]||d.mod>=days[k].mod)days[k]=d;
+  const list=(first&&rj.habits.length)||(!first&&rj.mod>=lj.mod)?rj:lj;
+  return clean({...local,journal:{days,habits:list.habits,mod:list.mod},habits:[...map.values()].filter(h=>!gone.includes(h.id)),gone,checkins,
     pledges:{...local.pledges,...remote.pledges},
     sos:[...new Map([...local.sos,...remote.sos].map(e=>[e.at,e])).values()].sort((a,b)=>a.at-b.at),
     mod:set.mod,motivation:set.motivation||(first?other.motivation:''),plans:set.plans,sites:set.sites,marks:set.marks});

@@ -4,14 +4,21 @@ const PRESETS=[['🛡️','Pornografie vermeiden'],['🧠','Masturbation reduzie
 const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
-const fresh=()=>({habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',gone:[],mod:0});
+const fresh=()=>({habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const habit=h=>({id:/^\w+$/.test(h.id)?h.id:uid(),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||'')}))});
+function cleanJournal(j){
+  const str=x=>String(x??''),days={};
+  for(const[k,d]of Object.entries(j?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]={
+    done:Object.fromEntries(Object.keys(d.done||{}).map(x=>[x,1])),goals:(d.goals||[]).map(g=>({id:str(g.id),t:str(g.t),done:!!g.done,old:!!g.old})),
+    thanks:[0,1,2].map(i=>str(d.thanks?.[i])),good:str(d.good),bad:str(d.bad),notes:str(d.notes),closed:!!d.closed,carried:!!d.carried,mod:num(d.mod)};
+  return {habits:(j?.habits||[]).map(h=>({id:str(h.id),name:str(h.name)})),days,mod:num(j?.mod)};
+}
 function clean(d){
   if(!d||!Array.isArray(d.habits))throw Error('ungültig');
   const f=fresh(),s={};for(const k in f)s[k]=d[k]??f[k];
-  s.habits=s.habits.map(habit);s.mod=num(s.mod);s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
+  s.journal=cleanJournal(s.journal);s.habits=s.habits.map(habit);s.mod=num(s.mod);s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
   for(const c of Object.values(s.checkins)){c.mood=num(c.mood,-1);c.urge=num(c.urge);c.at=num(c.at)}
   return s;
 }
@@ -52,7 +59,7 @@ const click=()=>tone(520,.05,.04),win=()=>[523,659,784,1047].forEach((f,i)=>tone
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
 function party(){win();for(let i=0;i<40;i++){const e=document.createElement('i');e.className='spark';e.style.cssText=`--x:${Math.random()*340-170}px;--y:${-Math.random()*440-60}px;background:${COLORS[i%6]}`;document.body.append(e);setTimeout(()=>e.remove(),1100)}}
 
-const P={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',chart:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
+const P={book:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2zM9 7h6M9 11h6"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',chart:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const btn=(a,label,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const card=(h,body,cls='')=>`<section class="card ${cls}">${h?`<h2>${h}</h2>`:''}${body}</section>`;
@@ -91,7 +98,7 @@ const views={
 home(){
   const t=dk(),c=S.checkins[t];
   const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<span class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></span>`}).join('');
-  return `<h1>Heute</h1><div class="week">${week}</div>
+  return `<h1>Timer</h1><div class="week">${week}</div>
   ${S.pledges[t]?card('',`<b>✓ Versprechen für heute steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledge','Ich verspreche es mir','pri')}`)}
   ${S.habits.map(h=>`<button class="habit" data-a="open" data-v="${h.id}" style="--c:${COLORS[h.color]}">${ring(h,76)}<span><b>${esc(h.name)}</b><strong data-live="${h.id}"></strong><small>${next(h)?`Noch ${next(h)-days(h)} ${next(h)-days(h)===1?'Tag':'Tage'} bis Tag ${next(h)}`:'Alle Meilensteine geschafft'}</small></span></button>`).join('')||card('','<p class="muted">Noch kein Timer. Leg deinen ersten an.</p>')}
   ${btn('add','+ Neuer Timer','dashed')}
@@ -127,8 +134,9 @@ function render(){
   const app=$('#app'),nav=$('#nav'),ob=!S.habits.length&&!render.skip,view=locked?'lock':ob?'ob'+step:tab;
   nav.hidden=locked||ob;
   if(view!==render.last){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');scrollTo(0,0);render.last=view}
+  app.classList.toggle('wide',tab==='journal'&&!ob&&!locked);
   app.innerHTML=locked?`<h1>Klar</h1>${card('',`<input id="unlock" type="password" inputmode="numeric" placeholder="PIN">${btn('unlock','Öffnen','pri')}${btn('wipe','PIN vergessen: alles löschen','ghost')}`)}`:ob?onboarding():views[tab]();
-  nav.innerHTML=[['home','home','Heute'],['sos','bolt','Pause'],['stats','chart','Verlauf'],['me','user','Ich']].map(([k,i,t])=>btn(k==='sos'?'sos':'go',icon(i)+t,k===tab?'on':k==='sos'?'mid':'',k)).join('');
+  nav.innerHTML=[['home','home','Timer'],['journal','book','Journal'],['sos','bolt','Pause'],['stats','chart','Verlauf'],['me','user','Ich']].map(([k,i,t])=>btn(k==='sos'?'sos':'go',icon(i)+t,k===tab?'on':k==='sos'?'mid':'',k)).join('');
   live();
 }
 

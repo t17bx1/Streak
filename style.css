@@ -55,3 +55,15 @@ nav button{background:none;border:0;margin:0;padding:6px 0;font-size:.7rem;color
 .tree{animation:grow 1s ease-out}@keyframes grow{from{transform:scale(.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.spark{display:none}}
 a{color:#b7abff}
+.seg{display:flex;gap:4px;background:#17151f;border-radius:18px;padding:4px}.seg button{margin:0;min-height:44px;border:0;background:none;color:#9e9bb4}.seg .sel{background:#342c66;color:#fff}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+button.mini{width:44px;min-height:44px;padding:0;margin:0;flex:none}
+.hero{background:linear-gradient(140deg,#2b2455,#17151f 75%);border-color:#8b7bff44}.hero h2{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#b7abff}.count{font-size:1.6rem}
+.bar{height:9px;background:#ffffff14;border-radius:9px;overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8b7bff,#2dd4bf);transition:width .4s}
+.task{display:flex;align-items:center;gap:12px;background:#1e1c29;border-radius:16px;padding:8px 10px;margin-top:8px}.task>span{flex:1;min-width:0;overflow-wrap:anywhere}.task small{display:block}
+.task .box{width:36px;min-height:36px;padding:0;margin:0;flex:none;border-radius:11px;border:2px solid #ffffff30;background:none}
+.task.done .box{background:#2dd4bf;border-color:#2dd4bf;color:#062b27;font-weight:900}.task.done>span{color:#9e9bb4;text-decoration:line-through}
+.row.add{align-items:flex-end}.row.add .plus{flex:0 0 54px;font-size:1.5rem;background:#342c66}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,22px);gap:2px;align-items:center;padding:6px 0;font-size:.85rem;border-top:1px solid #ffffff0d}.wrow i{font-style:normal;text-align:center;color:#ffffff2e}.wrow i.on{color:#a99cff}.wrow.head i{color:#9e9bb4;font-size:.7rem}
+nav button{min-width:0;flex:1}
+@media(min-width:900px){#app.wide{max-width:1000px}.cols{columns:2;column-gap:12px}.cols>.card{break-inside:avoid;margin:12px 0 0}}
