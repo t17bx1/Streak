@@ -37,11 +37,7 @@ input[type=range]{accent-color:#8b7bff;background:none;border:0;padding:0}
 .item{display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff10;padding:10px 0}.item>span{flex:1}.item button{width:46px;min-height:46px;padding:0;margin:0;flex:none}
 .ob{min-height:calc(100vh - 155px);min-height:calc(100dvh - 155px);display:flex;flex-direction:column}.obbody{flex:1;padding:14px 0}
 .dots{display:flex;gap:6px;margin-bottom:28px}.dots i{flex:1;height:5px;border-radius:9px;background:#ffffff1a}.dots .on{background:#8b7bff;box-shadow:0 0 12px #8b7bff}
-.orb,.breath{width:170px;height:170px;border-radius:50%;margin:34px auto;background:radial-gradient(circle at 35% 30%,#d9d3ff,#8b7bff 45%,#2c1d8a);box-shadow:0 0 70px #7c6cff99}
-.orb{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-16px)}}
-.breath{display:grid;place-items:center;font-size:1.6rem;font-weight:800;animation:breathe 10s ease-in-out infinite}
-@keyframes breathe{0%,100%{transform:scale(.72)}40%{transform:scale(1.12)}}
-.wave{overflow:hidden;height:60px}.wave svg{width:200%;height:100%;fill:#7c6cff44;animation:wave 5s linear infinite}@keyframes wave{to{transform:translateX(-50%)}}
+.orb,.orb{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-16px)}}
 .big{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums}
 nav{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:480px;margin:auto;display:flex;padding:6px;border-radius:28px;background:#1b1926e6;border:1px solid #ffffff14;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 14px 40px #000a}
 nav button{background:none;border:0;margin:0;padding:6px 0;font-size:.7rem;color:#8c89a3;border-radius:22px}nav button.on{color:#fff;background:#342c66}nav button.mid{color:#b7abff}
@@ -97,3 +93,9 @@ button{touch-action:manipulation}
 .ready{animation:pulse 1s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.drop{display:none}}
 .count-ring svg{overflow:visible}
+.card,.habit,.timer,.sosbig,.stats div{border-radius:20px}
+.pri{box-shadow:0 4px 14px #7c6cff40}
+h2 .ic,summary .ic{display:inline-block;width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px;color:#a99cff}
+.ends{display:flex;justify-content:space-between;font-size:.75rem;color:#9e9bb4}
+#layer h2{margin-top:10px}
+@media(min-width:900px){#app.wide .cols{columns:2}}
