@@ -31,7 +31,8 @@ function weekStats(keys){
   const rel=hist.filter(e=>keys.includes(dk(e.at))),bad=new Set(rel.map(e=>dk(e.at))),tracked=keys.filter(k=>k>=from);
   const checks=keys.map(k=>[k,S.checkins[k]]).filter(x=>x[1]),peak=[...checks].sort((a,b)=>b[1].urge-a[1].urge)[0];
   const hs=J().habits,ticks=keys.reduce((a,k)=>a+hs.filter(x=>J().days[k]?.done[x.id]).length,0);
-  return{clean:tracked.filter(k=>!bad.has(k)).length,tracked:tracked.length,rel:rel.length,peak:peak&&peak[1].urge?peak:null,
+  const d=h?.mode==='daily',answered=d?keys.filter(k=>h.checks[k]!==undefined):[],ok=answered.filter(k=>h.checks[k]===1).length;
+  return{clean:d?ok:tracked.filter(k=>!bad.has(k)).length,tracked:d?answered.length:tracked.length,rel:d?answered.length-ok:rel.length,peak:peak&&peak[1].urge?peak:null,
     trigger:most([...checks.flatMap(x=>x[1].tags||[]),...rel.map(e=>e.before)]),
     habits:hs.length&&tracked.length?Math.round(ticks/(hs.length*tracked.length)*100):null,
     waves:S.sos.filter(e=>keys.includes(dk(e.at))).length};

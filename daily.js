@@ -4,7 +4,7 @@ const dayNo=k=>Math.floor(Date.parse(k+'T12:00Z')/DAY);
 const taskFor=k=>TASKS[(dayNo(k)*23)%TASKS.length];
 
 /* Gesparte Zeit: volle saubere Tage aller Serien mal Minuten pro Tag */
-function savedMinutes(){const h=main();return h?(h.history.reduce((a,e)=>a+Math.floor(e.ms/DAY),0)+days(h))*S.opt.perDay:0}
+function savedMinutes(){const h=main();return h?h.mode==='daily'?Object.values(h.checks).filter(v=>v===1).length*S.opt.perDay:(h.history.reduce((a,e)=>a+Math.floor(e.ms/DAY),0)+days(h))*S.opt.perDay:0}
 const duration=m=>m<60?m+' Min':Math.floor(m/60)+' Std'+(m%60?' '+m%60+' Min':'');
 
 /* Woche von Montag bis heute */
@@ -17,7 +17,7 @@ const POOL=[
   ['pledge','Wort halten',5,30,'5 Mal dein Versprechen geben',k=>k.filter(d=>S.pledges[d]).length],
   ['goals','Zielstrebig',6,40,'6 Tagesziele erledigen',k=>k.reduce((a,d)=>a+(J().days[d]?.goals.filter(g=>g.done).length||0),0)],
   ['thanks','Dankbar',3,30,'An 3 Tagen Dankbarkeit aufschreiben',k=>k.filter(d=>J().days[d]?.thanks.some(x=>x.trim())).length],
-  ['clean','Saubere Woche',7,70,'Alle 7 Tage ohne Rückschlag',k=>{const h=main();if(!h)return 0;const bad=new Set(h.history.map(e=>dk(e.at))),from=dk(h.history[0]?h.history[0].at-h.history[0].ms:h.start);return k.filter(d=>d>=from&&!bad.has(d)).length}],
+  ['clean','Saubere Woche',7,70,'Alle 7 Tage ohne Rückschlag',k=>{const h=main();if(!h)return 0;if(h.mode==='daily')return k.filter(d=>h.checks[d]===1).length;const bad=new Set(h.history.map(e=>dk(e.at))),from=dk(h.history[0]?h.history[0].at-h.history[0].ms:h.start);return k.filter(d=>d>=from&&!bad.has(d)).length}],
   ['good','Rückblick',3,30,'3 Mal „Was lief gut?“ ausfüllen',k=>k.filter(d=>J().days[d]?.good.trim()).length]];
 function challenges(){
   const keys=weekKeys(),week=keys[0],n=Math.floor(dayNo(week)/7);

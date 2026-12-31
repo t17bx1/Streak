@@ -43,7 +43,7 @@ function merge(local,remote,first){
     const o=map.get(h.id);if(!o){map.set(h.id,h);continue}
     const win=h.mod>o.mod?h:o,lose=win===h?o:h,hist=new Map();
     for(const e of [...lose.history,...win.history]){const x=hist.get(e.at)||{};hist.set(e.at,{...x,...Object.fromEntries(Object.entries(e).filter(([,v])=>v!==''))})}
-    map.set(h.id,{...win,history:[...hist.values()].sort((a,b)=>a.at-b.at)});
+    map.set(h.id,{...win,checks:{...lose.checks,...win.checks},history:[...hist.values()].sort((a,b)=>a.at-b.at)});
   }
   const set=first||remote.mod>=local.mod?remote:local,other=set===remote?local:remote;
   const checkins={...local.checkins};

@@ -36,7 +36,7 @@ function member(seed,i){
   const baby=name.startsWith('Baby');
   return{name,small:baby||/Neffe|Nichte/.test(name),svg:`<svg viewBox="0 -4 60 94"><g stroke="${color}" stroke-width="7" stroke-linecap="round" fill="none"><path d="M30 36v28M30 43L15 53M30 43l15 10M30 64L20 84M30 64l10 20"/></g><circle cx="30" cy="24" r="13" fill="${color}"/>${eyes}${mouth}${hat}${item}</svg>`};
 }
-const familySeed=h=>h.id+':'+h.history.length;
+const familySeed=h=>h.id+':'+(h.history.length+misses(h));
 function family(h){
   const n=days(h),from=Math.max(0,n-60),list=[...Array(n-from)].map((_,i)=>[from+i,member(familySeed(h),from+i)]);
   return `<section class="card family"><div class="bhead"><h2>Deine Familie</h2><span>${n}</span></div>${n?`<div class="clan">${list.map(([i,m])=>`<button class="kin${m.small?' small':''}" data-a="kin" data-v="${i}" style="--d:${(i%7)*.23}s" aria-label="${m.name}, Tag ${i+1}">${m.svg}</button>`).join('')}</div>${from?`<p class="muted center">+ ${from} weitere im Hintergrund</p>`:''}<p class="muted center" id="say">Jeder saubere Tag bringt jemanden dazu. Tipp sie an.</p>`:'<p class="muted center">Noch ist es leer hier. Morgen zieht der Erste ein.</p>'}</section>`;
@@ -59,7 +59,7 @@ function rankMoment(r){
 }
 function checkRank(){
   if(locked||!$('#layer').hidden||document.hidden||!S.habits.length||document.querySelector('.fx'))return;
-  const h=main(),r=rankOf(Math.max(days(h),...h.history.map(e=>Math.floor(e.ms/DAY))));
+  const h=main(),r=rankOf(best(h));
   if(r&&r[0]>S.seen){S.seen=r[0];save();rankMoment(r)}
 }
 /* Alles für heute erledigt: einmal pro Tag feiern, +10 Punkte */

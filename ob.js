@@ -5,33 +5,28 @@ const HARD=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen','N
 const WEIGHT=['Geht so','Wichtig','Sehr wichtig'];
 const dayN=n=>n===1?'1 Tag':n+' Tage';
 const nice=ts=>new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
-let step=0,draft={picks:[],own:'',name:S.name,since:'today',date:'',target:30,custom:'',why:S.motivation,hard:[],tried:'',change:'',weight:''};
+let step=0,draft={picks:[],own:'',name:S.name,since:'today',date:'',target:30,custom:'',why:S.motivation,hard:[],tried:'',change:'',weight:'',r:newRule(''),rfor:''};
+const draftName=()=>draft.own||draft.picks[0]||'';
 const draftStart=()=>draft.since==='date'&&draft.date&&draft.date<dk()?new Date(draft.date+'T00:00').getTime():Date.now()-(draft.since==='yesterday'?DAY:0);
 const draftTarget=()=>Math.min(3650,Math.max(1,Math.floor(num(draft.custom))||draft.target));
 const draftWhys=()=>draft.why.split('\n').filter(Boolean);
 function preview(){
+  if(draft.r.mode==='daily')return 'Jeder abgehakte Tag zählt. Ein „Nein“ startet die Serie neu.';
   const s=draftStart(),d=Math.floor((Date.now()-s)/DAY),t=draftTarget();
   if(step===3)return draft.since==="date"&&!draft.date?'Wähl oben das Datum aus.':`Dein Timer steht dann bei <b>${d===1?"1 Tag":d+" Tagen"}</b>.`;
   return d>=t?`Die <b>${dayN(t)}</b> hast du schon geschafft. Wähl ein höheres Ziel.`:`Geschafft am <b>${nice(s+t*DAY)}</b>. Noch ${dayN(t-d)}.`;
 }
-const ART=`<svg class="art" viewBox="0 0 320 210" aria-hidden="true">
-<circle class="sun" cx="226" cy="78" r="34"/><circle class="halo" cx="226" cy="78" r="52"/>
-<g class="stars"><circle cx="42" cy="34" r="2"/><circle cx="96" cy="18" r="1.5"/><circle cx="150" cy="44" r="2"/><circle cx="292" cy="28" r="1.5"/></g>
-<path class="hill2" d="M0 170Q80 96 172 156T320 128V210H0Z"/><path class="hill" d="M0 196Q110 150 190 128T320 92V210H0Z"/>
-<path class="trail" d="M34 196Q110 176 150 156T276 108"/>
-<g class="flag"><path d="M276 108V70"/><path d="M276 70l24 8-24 9z"/></g>
-<g class="hiker"><circle cx="128" cy="126" r="10"/><path d="M128 136v24M128 160l-10 17M128 160l12 15M128 143l-13 9M128 143l15 4"/><path class="cap" d="M118 122q10-14 20 0z"/></g>
-<g class="fog"><rect x="14" y="112" width="96" height="10" rx="5"/><rect x="180" y="150" width="120" height="10" rx="5"/></g></svg>`;
 const opts=(a,list,on)=>`<div class="chips">${list.map(([v,t])=>btn(a,t,'chip'+(on(v)?' on':''),v)).join('')}</div>`;
 function onboarding(){
+  if(!allowed())return gate();
   if(draft.link)return `<div class="ob"><h1>Deine Daten holen</h1><div class="obbody">${card('Aus einer Datei',`<p class="muted">Am alten Gerät: Einstellungen → Gerät wechseln → Datei senden.</p>${fileInput()}`)}${fold('Mit GitHub-Schlüssel synchronisieren',syncForm())}</div>${btn('linkview','Zurück','ghost')}</div>`;
   const w=draftWhys();
   const pages=[
-    ['Werde klar.','Dein Ziel, dein Tempo. Deine Einträge bleiben privat.',`${ART}<div class="feats"><div><i>🔥</i><span><b>Tage zählen</b><small>Sieh, wie weit du schon bist</small></span></div><div><i>📖</i><span><b>Journal</b><small>Gewohnheiten und Stimmung</small></span></div><div><i>⚡</i><span><b>Notfall-Knopf</b><small>Hilfe, wenn es schwierig wird</small></span></div></div>`],
+    ['Werde klar.','Jeder Tag zählt. Und deine kleine Familie wächst mit.',`${showcase()}<div class="feats"><div><i>🔥</i><span><b>Tage zählen</b></span></div><div><i>📖</i><span><b>Journal</b></span></div><div><i>⚡</i><span><b>Notfall-Knopf</b></span></div></div>`],
     ['Wie heißt du?','Mit deinem Namen unterschreibst du dein Versprechen. Freiwillig.',`<input id="obname" placeholder="Dein Vorname" value="${esc(draft.name)}" autocomplete="given-name" data-enter="next">`],
     ['Woran willst du arbeiten?','Wähl dein wichtigstes Ziel.',PRESETS.slice().sort((a,b)=>GOALS.indexOf(a[1])-GOALS.indexOf(b[1])).map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
-    ['Seit wann ziehst du es durch?','Ab diesem Tag zählt dein Timer.',`${[['today','🌱','Ich fange heute an'],['yesterday','🌤️','Seit gestern'],['date','📅','Schon länger']].map(([v,i,t])=>btn('since',`<em>${i}</em>${t}`,'opt'+(draft.since===v?' on':''),v)).join('')}${draft.since==='date'?`<p class="muted">Dein erster Tag:</p><input id="date" type="date" max="${dk()}" value="${draft.date}">`:''}<p class="prev" id="obprev">${preview()}</p>`],
-    ['Wie lange willst du durchhalten?','Das ist dein erstes Ziel. Du kannst es später ändern.',`<div class="goals">${[[7,'Eine Woche'],[30,'Ein Monat'],[90,'Drei Monate'],[365,'Ein Jahr']].map(([n,t])=>btn('target',`<b>${n}</b><small>Tage · ${t}</small>`,!draft.custom&&draft.target===n?'on':'',n)).join('')}</div><input id="custom" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl, z. B. 5" value="${esc(draft.custom)}"><p class="prev" id="obprev">${preview()}</p>`],
+    [draft.r.mode==='daily'?'So hakst du ab':'Wie wird gezählt?','Passt zu deinem Ziel. Du kannst es ändern.',`${ruleFields(draft.r,draftName(),'r')}${draft.r.mode==='daily'?'':`<p class="q">Seit wann ziehst du es durch?</p>${[['today','🌱','Ich fange heute an'],['yesterday','🌤️','Seit gestern'],['date','📅','Schon länger']].map(([v,i,t])=>btn('since',`<em>${i}</em>${t}`,'opt'+(draft.since===v?' on':''),v)).join('')}${draft.since==='date'?`<p class="muted">Dein erster Tag:</p><input id="date" type="date" max="${dk()}" value="${draft.date}">`:''}<p class="prev" id="obprev">${preview()}</p>`}`],
+    [draft.r.mode==='daily'?'Wie viele Tage in Folge?':'Wie lange willst du durchhalten?','Das ist dein erstes Ziel. Du kannst es später ändern.',`<div class="goals">${[[7,'Eine Woche'],[30,'Ein Monat'],[90,'Drei Monate'],[365,'Ein Jahr']].map(([n,t])=>btn('target',`<b>${n}</b><small>Tage · ${t}</small>`,!draft.custom&&draft.target===n?'on':'',n)).join('')}</div><input id="custom" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl, z. B. 5" value="${esc(draft.custom)}"><p class="prev" id="obprev">${preview()}</p>`],
     ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`${w.map((t,i)=>`<div class="task"><i class="nr">${i+1}</i><span>${esc(t)}</span><button class="mini" data-a="obwhydel" data-v="${i}" aria-label="Grund ${i+1} löschen">✕</button></div>`).join('')}${adder('obwhy','obwhyadd',w.length?'Noch ein Grund':'Dein erster Grund')}${opts('obwhychip',WHY.filter(x=>!w.includes(x)).map(x=>[x,x]),()=>false)}`],
     ['Noch kurz drei Fragen','Freiwillig. Deine Antworten bleiben bei dir, außer du schickst sie selbst jemandem.',questions(draft,'ob')]];
   const [h,sub,body]=pages[step];
@@ -42,17 +37,18 @@ function questions(q,where){
 }
 function readOb(){
   const g=(id,k)=>{if($('#'+id))draft[k]=$('#'+id).value.trim()};
-  g('obname','name');g('own','own');g('date','date');g('custom','custom');g('qtried','tried');g('qchange','change');
+  g('obname','name');g('own','own');g('date','date');g('custom','custom');g('qtried','tried');g('qchange','change');readRule(draft.r);
 }
 function addObWhy(t){t=t.trim();if(t&&!draftWhys().includes(t))draft.why=[...draftWhys(),t].join('\n')}
 function obNext(){
   const left=$('#obwhy')?.value||'';readOb();addObWhy(left);
   if(step===2&&!draft.picks.length&&!draft.own)return toast('Wähl ein Ziel');
-  if(step===3&&draft.since==='date'&&!draft.date)return toast('Wähl das Datum aus');
+  if(step===2&&draft.rfor!==draftName()){draft.rfor=draftName();draft.r=newRule(draftName())}
+  if(step===3&&draft.r.mode!=='daily'&&draft.since==='date'&&!draft.date)return toast('Wähl das Datum aus');
   if(step<6){step++;return}
   let list=PRESETS.filter(p=>draft.picks.includes(p[1]));if(draft.own)list=[['🎯',draft.own]];
-  const start=draftStart(),target=draftTarget();
-  S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,start,target,mod:Date.now()}));
+  const target=draftTarget();
+  S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,target,mod:Date.now(),...ruleOf(draft.r,n),start:draft.r.mode==='daily'?Date.now():draftStart()}));
   S.motivation=draft.why;S.name=draft.name;
   if(draft.hard.length||draft.tried||draft.change||draft.weight)S.about={at:Date.now(),hard:draft.hard,tried:draft.tried,change:draft.change,weight:draft.weight};
   touch();save();party();
@@ -110,7 +106,7 @@ addEventListener('DOMContentLoaded',()=>{
     if(!drag?.on)return;drag.raf=0;
     const w=(drag.r.width-12)/5,p=Math.max(0,Math.min(4*w,drag.x-drag.r.left-6-w/2)),i=Math.round(p/w);
     glide(p+'px');
-    if(i!==drag.i){drag.i=i;nav.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('hover',n===i));SFX.tab()}
+    if(i!==drag.i){drag.i=i;nav.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('hover',n===i))}
   };
   nav.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;drag={id:e.pointerId,x0:e.clientX,x:e.clientX,on:false,i:tabIndex()}});
   nav.addEventListener('pointermove',e=>{
@@ -126,7 +122,7 @@ addEventListener('DOMContentLoaded',()=>{
     swallow=true;setTimeout(()=>swallow=false,80);
     nav.classList.remove('drag');nav.querySelectorAll('button').forEach(b=>b.classList.remove('hover'));
     const k=e.type==='pointerup'&&TABS[d.i][0];
-    if(k==='sos'){drawNav();SFX.calm();pause()}
+    if(k==='sos'){drawNav();pause()}
     else if(k&&d.i!==tabIndex()){tab=k;render()}
     else drawNav();
   };
@@ -148,7 +144,7 @@ function goalMoment(h){
 }
 function checkGoal(){
   if(locked||!$('#layer').hidden||document.hidden||!S.habits.length||document.querySelector('.fx'))return;
-  const h=main(),k=[h.id,Math.round(h.start/1000),h.target].join(':');
+  const h=main(),k=[h.id,h.mode==='daily'?'d'+misses(h):Math.round(h.start/1000),h.target].join(':');
   if(days(h)>=h.target&&!S.cheered[k]){S.cheered[k]=1;save();goalMoment(h)}
 }
 function goalSheet(){

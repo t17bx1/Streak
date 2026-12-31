@@ -8,7 +8,7 @@ const OPT={lock:0,perDay:30,theme:'violet',feed:true,saved:true,task:true,secs:t
 const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],about:{},cheered:{},sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const habit=h=>({id:h.id&&/^\w+$/.test(h.id)?h.id:'h'+num(h.start,Date.now()).toString(36),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||''),when:String(e.when||''),where:String(e.where||''),before:String(e.before||'')}))});
+const habit=h=>({id:h.id&&/^\w+$/.test(h.id)?h.id:'h'+num(h.start,Date.now()).toString(36),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mode:h.mode==='daily'?'daily':'timer',ask:h.ask==='yesterday'?'yesterday':'today',rule:String(h.rule||'').slice(0,80),checks:Object.fromEntries(Object.entries(h.checks||{}).filter(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&(v===0||v===1))),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||''),when:String(e.when||''),where:String(e.where||''),before:String(e.before||'')}))});
 function cleanJournal(j){
   const str=x=>String(x??''),days={};
   for(const[k,d]of Object.entries(j?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]={
@@ -50,7 +50,13 @@ store();
 const $=q=>document.querySelector(q);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const dk=(d=Date.now())=>{d=new Date(d);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-const age=h=>Math.max(0,Date.now()-h.start),days=h=>Math.floor(age(h)/DAY),best=h=>Math.max(days(h),0,...h.history.map(e=>Math.floor(e.ms/DAY)));
+const age=h=>Math.max(0,Date.now()-h.start);
+/* Tages-Check: Serie = aufeinanderfolgende Haken; ein offener heutiger Tag bricht sie noch nicht */
+const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return dk(d)};
+const streak=h=>{let n=h.checks[back(0)]===undefined?1:0,c=0;while(h.checks[back(n)]===1){c++;n++}return c};
+const longest=h=>{let max=0,run=0,last=0;for(const k of Object.keys(h.checks).filter(k=>h.checks[k]===1).sort()){const t=Date.parse(k)/DAY;run=t-last===1?run+1:1;last=t;max=Math.max(max,run)}return max};
+const misses=h=>Object.values(h.checks).filter(v=>v===0).length;
+const days=h=>h.mode==='daily'?streak(h):Math.floor(age(h)/DAY),best=h=>Math.max(days(h),h.mode==='daily'?longest(h):0,...h.history.map(e=>Math.floor(e.ms/DAY)));
 const next=h=>[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).find(m=>m>days(h));
 const find=id=>S.habits.find(h=>h.id===id);
 const main=()=>S.habits.find(h=>h.icon==='🛡️')||S.habits[0];
@@ -144,14 +150,14 @@ function drawWhy(){
 function setWhys(list){S.motivation=list.join('\n');touch();save();drawWhy()}
 /* Großer Timer auf der Startseite */
 function hero(h){
-  const d=days(h),n=nextRank(d)?.[0],g=d<h.target?h.target:n||h.target,R=88,C=2*Math.PI*R,p=Math.max(.02,Math.min(1,age(h)/DAY/g)),a=p*2*Math.PI;
+  const d=days(h),n=nextRank(d)?.[0],g=d<h.target?h.target:n||h.target,R=88,C=2*Math.PI*R,daily=h.mode==='daily',p=Math.max(.02,Math.min(1,(daily?d:age(h)/DAY)/g)),a=p*2*Math.PI;
   return `<button class="hero-timer" data-a="open" data-v="${h.id}" aria-label="${esc(h.name)}: ${d} Tage, Details öffnen">
   <span class="pill">${h.icon} ${esc(h.name)}</span>
   <span class="orbit"><span class="aura"></span><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff7ac3"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="${R}"/><circle class="arc" cx="100" cy="100" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/><circle class="knob" cx="${100+R*Math.sin(a)}" cy="${100-R*Math.cos(a)}" r="7"/></svg>
-  <span class="core">${FIRE}<em>${d}</em><u>${d<h.target?'von '+h.target+' Tagen':d===1?'Tag':'Tage'}</u></span></span>
-  <span class="units" data-units="${h.id}" ${S.opt.secs?'':'hidden'}><span><b></b>Std</span><span><b></b>Min</span><span><b></b>Sek</span></span>
-  <span class="goal">${d<h.target?`Dein Ziel: <b>${nice(h.start+h.target*DAY)}</b>`:`<b>Ziel erreicht 🎉</b>`}<small>${toRank(d)} ›</small></span></button>
-  ${btn('backmain','Rückschlag eintragen','ghost')}`;
+  <span class="core">${FIRE}<em>${d}</em><u>${d<h.target?'von '+h.target+' Tagen':daily?'in Folge':d===1?'Tag':'Tage'}</u></span></span>
+  <span class="units" data-units="${h.id}" ${S.opt.secs&&!daily?'':'hidden'}><span><b></b>Std</span><span><b></b>Min</span><span><b></b>Sek</span></span>
+  <span class="goal">${d<h.target?daily?`Noch <b>${dayN(h.target-d)}</b> bis zum Ziel`:`Dein Ziel: <b>${nice(h.start+h.target*DAY)}</b>`:`<b>Ziel erreicht 🎉</b>`}<small>${toRank(d)} ›</small></span></button>
+  ${daily?checkCard(h):btn('backmain','Rückschlag eintragen','ghost')}`;
 }
 /* Hauptseiten */
 let tab='home',month=new Date(),locked=!!S.pin;
@@ -241,22 +247,24 @@ document.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(
   for(let i=0;i<3;i++){const w=document.createElement('span');w.className='drop d'+i;w.style.left=(e.clientX-r.left)+'px';w.style.top=(e.clientY-r.top)+'px';k.append(w);setTimeout(()=>w.remove(),1100)}});
 function layer(html){clearInterval(timer);const l=$('#layer');const was=l.hidden;l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');$('#app').inert=$('#nav').inert=!!html;l.hidden=!html;l.innerHTML=html?`<div>${btn('close','✕','x')}${html}</div>`:'';if(was)l.scrollTop=0;document.body.style.overflow=html?'hidden':'';live()}
 function detail(id){
-  const h=find(id);if(!h)return;opened=id;const n=next(h),avg=h.history.length?Math.floor(h.history.reduce((a,e)=>a+e.ms,0)/h.history.length/DAY):days(h);
-  layer(`<h1>${esc(h.name)}</h1><div class="center"><strong class="clock" data-live="${h.id}"></strong></div>
+  const h=find(id);if(!h)return;opened=id;const daily=h.mode==='daily',n=next(h),avg=h.history.length?Math.floor(h.history.reduce((a,e)=>a+e.ms,0)/h.history.length/DAY):days(h);
+  layer(`<h1>${esc(h.name)}</h1><div class="center">${daily?`<strong class="clock">${dayN(days(h))} in Folge</strong><p class="muted">${esc(h.rule)}</p>`:`<strong class="clock" data-live="${h.id}"></strong>`}</div>
+  ${daily?card('Letzte 14 Tage',`${checkGrid(h)}<p class="muted">Tipp einen Tag an, um ihn zu ändern.</p>`):''}
   ${family(h)}
-  ${stats([[best(h),'Bestwert'],[avg,'Schnitt'],[h.history.length,'Neustarts']])}
-  ${card('Dein Ziel',`<p class="muted">${days(h)<h.target?`${dayN(h.target)}, geschafft am ${nice(h.start+h.target*DAY)}.`:`${dayN(h.target)} geschafft. Stark.`}</p><div class="chips">${[7,30,90,365].map(n=>btn('goal',n+' Tage','chip'+(h.target===n?' on':''),n)).join('')}</div><div class="row add"><input id="newgoal" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl" data-enter="goalown">${btn('goalown','✓','plus')}</div>`)}
+  ${stats([[best(h),'Bestwert'],[avg,'Schnitt'],daily?[misses(h),'Verpasst']:[h.history.length,'Neustarts']])}
+  ${card('Dein Ziel',`<p class="muted">${days(h)<h.target?daily?`${dayN(h.target)} in Folge.`:`${dayN(h.target)}, geschafft am ${nice(h.start+h.target*DAY)}.`:`${dayN(h.target)} geschafft. Stark.`}</p><div class="chips">${[7,30,90,365].map(n=>btn('goal',n+' Tage','chip'+(h.target===n?' on':''),n)).join('')}</div><div class="row add"><input id="newgoal" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl" data-enter="goalown">${btn('goalown','✓','plus')}</div>`)}
   ${card('Meilensteine',`<div class="path">${[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).map(m=>`<div class="${days(h)>=m?'got':m===n?'cur':''}"><i>${days(h)>=m?'✓':''}</i>Tag ${m}${RANKS.find(r=>r[0]===m)?' · '+RANKS.find(r=>r[0]===m)[1]:''}${m===h.target?' · dein Ziel':''}</div>`).join('')}</div><input id="mark" type="number" inputmode="numeric" min="1" placeholder="Eigener Meilenstein (Tage)">${btn('addmark','Hinzufügen')}`)}
-  ${card('Rückschläge',h.history.slice(-5).reverse().map(e=>`<div class="item"><span>${new Date(e.at).toLocaleDateString('de-DE')} · nach ${Math.floor(e.ms/DAY)} ${Math.floor(e.ms/DAY)===1?'Tag':'Tagen'}${[e.when,e.where,e.before,e.what].some(Boolean)?'<br><small class="muted">'+esc([e.when,e.where,e.before,e.what].filter(Boolean).join(' · '))+'</small>':''}</span></div>`).join('')||'<p class="muted">Keine eingetragen.</p>')}
-  ${btn('back','Rückschlag eintragen')}${btn('edit','Bearbeiten')}`);
+  ${daily?'':card('Rückschläge',h.history.slice(-5).reverse().map(e=>`<div class="item"><span>${new Date(e.at).toLocaleDateString('de-DE')} · nach ${Math.floor(e.ms/DAY)} ${Math.floor(e.ms/DAY)===1?'Tag':'Tagen'}${[e.when,e.where,e.before,e.what].some(Boolean)?'<br><small class="muted">'+esc([e.when,e.where,e.before,e.what].filter(Boolean).join(' · '))+'</small>':''}</span></div>`).join('')||'<p class="muted">Keine eingetragen.</p>')}
+  ${daily?'':btn('back','Rückschlag eintragen')}${btn('edit','Bearbeiten')}`);
 }
 function editor(h){
-  form=h?{...h}:{id:'',name:'',icon:'🎯',color:S.habits.length%COLORS.length,start:Date.now(),target:30};drawEditor();
+  form=h?{...h}:{id:'',name:'',icon:'🎯',color:S.habits.length%COLORS.length,start:Date.now(),target:30};
+  form.r=newRule(form.name);if(h){form.r.mode=h.mode;if(h.mode==='daily'){const t=h.rule.match(/\d\d:\d\d/),m=h.rule.match(/([\d,]+) (Minute|Stunde)/);if(t)form.r.bed=t[0];if(m)form.r.limit=parseFloat(m[1].replace(',','.'))*(m[2]==='Stunde'?60:1);form.r.text=h.rule}}drawEditor();
 }
 function drawEditor(){
-  layer(`<h1>${form.id?'Bearbeiten':'Neuer Timer'}</h1><input id="name" placeholder="Name" value="${esc(form.name)}"><div class="chips">${['🎯','🛡️','🧠','📱','🍭','🌙','💪','📚','🚭'].map(i=>btn('emoji',i,'chip'+(form.icon===i?' on':''),i)).join('')}</div><div class="chips">${COLORS.map((c,i)=>`<button class="dot${form.color===i?' on':''}" style="background:${c}" data-a="color" data-v="${i}" aria-label="Farbe ${i+1}"></button>`).join('')}</div><p class="muted">Erster Tag (ab hier zählt der Timer)</p><input id="start" type="date" max="${dk()}" value="${dk(form.start)}"><p class="muted">Wie viele Tage willst du schaffen?</p><input id="target" type="number" inputmode="numeric" min="1" value="${form.target}">${btn('savehabit','Speichern','pri')}`);
+  layer(`<h1>${form.id?'Bearbeiten':'Neues Ziel'}</h1><input id="name" placeholder="Name" value="${esc(form.name)}"><div class="chips">${['🎯','🛡️','🧠','📱','🍭','🌙','💪','📚','🚭'].map(i=>btn('emoji',i,'chip'+(form.icon===i?' on':''),i)).join('')}</div><div class="chips">${COLORS.map((c,i)=>`<button class="dot${form.color===i?' on':''}" style="background:${c}" data-a="color" data-v="${i}" aria-label="Farbe ${i+1}"></button>`).join('')}</div><p class="q">So wird gezählt</p>${ruleFields(form.r,form.name,'e')}${form.r.mode==='daily'?'':`<p class="muted">Erster Tag (ab hier zählt der Timer)</p><input id="start" type="date" max="${dk()}" value="${dk(form.start)}">`}<p class="muted">Wie viele Tage willst du schaffen?</p><input id="target" type="number" inputmode="numeric" min="1" value="${form.target}">${btn('savehabit','Speichern','pri')}`);
 }
-function readEditor(){form.name=$('#name').value.trim();const d=$('#start').value;if(d&&d!==dk(form.start))form.start=d===dk()?Date.now():new Date(d+'T00:00').getTime();form.target=Math.max(1,num($('#target').value,30))}
+function readEditor(){form.name=$('#name').value.trim();readRule(form.r);const d=$('#start')?.value;if(d&&d!==dk(form.start))form.start=d===dk()?Date.now():new Date(d+'T00:00').getTime();form.target=Math.max(1,num($('#target').value,30))}
 const HELP=[
   ['🏋️','Ab ins Gym','Tasche packen und los. Bist du erst da, ist die Welle vorbei.'],
   ['💪','Push-up-Challenge','So viele saubere Liegestütze, wie du schaffst. Merk dir die Zahl und schlag sie beim nächsten Mal.'],
@@ -355,7 +363,8 @@ add:()=>editor(),
 edit:()=>editor(find(opened)),
 emoji:v=>{readEditor();form.icon=v;drawEditor()},
 color:v=>{readEditor();form.color=+v;drawEditor()},
-savehabit:()=>{readEditor();if(!form.name)return toast('Gib dem Timer einen Namen');const i=S.habits.findIndex(h=>h.id===form.id),h=habit({...form,id:form.id||uid(),mod:Date.now()});if(i<0)S.habits.push(h);else S.habits[i]=h;save();layer('');win()},
+savehabit:()=>{readEditor();if(!form.name)return toast('Gib dem Timer einen Namen');const i=S.habits.findIndex(h=>h.id===form.id),old=S.habits[i],h=habit({...form,...ruleOf(form.r,form.name),id:form.id||uid(),mod:Date.now()});
+  if(old&&old.mode!=='daily'&&h.mode==='daily')for(let n=1;n<=Math.min(days(old),400);n++)h.checks[back(n+(h.ask==='yesterday'?0:0))]=1;if(i<0)S.habits.push(h);else S.habits[i]=h;save();layer('');win()},
 del:()=>{const h=find(opened);if(confirm('„'+h.name+'“ wirklich löschen?')){S.habits=S.habits.filter(x=>x!==h);S.gone.push(h.id);render.skip=true;save();layer('')}},
 addmark:()=>{const n=Math.floor(num($('#mark').value));if(n>0&&!S.marks.includes(n))S.marks.push(n);touch();save();detail(opened)},
 back:()=>layer(`<h1>Gut, dass du ehrlich bist.</h1><p class="muted">Dein Bestwert und dein Verlauf bleiben. Eine Versuchung allein zählt nicht.</p><textarea id="what" rows="3" placeholder="Was war los? (freiwillig)"></textarea>${btn('logback','Eintragen und neu starten','pri')}`),
@@ -382,8 +391,7 @@ keydel:()=>{typed=typed.slice(0,-1);dots()},
 unlock:()=>{if($('#unlock').value===S.pin)locked=false;else toast('PIN stimmt nicht')},
 export:()=>copy(JSON.stringify(S)),
 import:()=>{const t=prompt(cfg?'Sicherung einfügen. Mit Sync wird sie mit deinen vorhandenen Daten zusammengeführt:':'Sicherung einfügen (ersetzt alles):');if(!t)return;try{S=clean(JSON.parse(t));save();toast('Importiert')}catch(e){toast('Keine gültige Sicherung')}},
-wipe:async()=>{if(!confirm('Alle Daten auf diesem Gerät löschen?'))return;if(cfg&&!locked&&confirm('Auch die Online-Kopie löschen? Abbrechen behält sie.')){try{await gh('/gists/'+cfg.id,cfg.token,'DELETE')}catch(e){alert('Online-Kopie konnte nicht gelöscht werden. Auf diesem Gerät wurde noch nichts gelöscht.');return}cfg=null}
-  try{[KEY,V2,V1,SK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},
+
 sound:()=>{S.sound=!S.sound;save();SFX.tap()}};
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}
 const rerender=['go','toggle','opt','theme','savename','claim','pick','target','prev','next','pledge','savehabit','del','logback','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
