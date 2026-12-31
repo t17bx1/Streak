@@ -56,7 +56,7 @@ function merge(local,remote,first){
   return clean({...local,reviews,seen:Math.max(local.seen,remote.seen),rewards:set.rewards,spent:{...local.spent,...remote.spent},journal:{days,habits:list.habits,mod:list.mod},habits:[...map.values()].filter(h=>!gone.includes(h.id)),gone,checkins,
     pledges:{...local.pledges,...remote.pledges},
     sos:[...new Map([...local.sos,...remote.sos].map(e=>[e.at,e])).values()].sort((a,b)=>a.at-b.at),
-    mod:set.mod,opt:set.opt,claimed:{...local.claimed,...remote.claimed},motivation:set.motivation||(first?other.motivation:''),name:set.name||other.name,plans:set.plans,sites:set.sites,marks:set.marks});
+    mod:set.mod,opt:set.opt,claimed:{...local.claimed,...remote.claimed},about:(remote.about.at||0)>=(local.about.at||0)?remote.about:local.about,motivation:set.motivation||(first?other.motivation:''),name:set.name||other.name,plans:set.plans,sites:set.sites,marks:set.marks});
 }
 const canon=s=>{const{pin,sound,...rest}=s;return JSON.stringify(rest,(k,v)=>v&&v.constructor===Object?Object.fromEntries(Object.entries(v).sort()):v)};
 function status(t){syncState=t;const e=$('#sync');if(e)e.textContent=t}

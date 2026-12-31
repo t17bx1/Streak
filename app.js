@@ -5,7 +5,7 @@ const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
 const OPT={lock:0,perDay:30,theme:'violet',feed:true,task:true,secs:true,calm:false};
-const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
+const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],about:{},sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const habit=h=>({id:/^\w+$/.test(h.id)?h.id:uid(),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||''),when:String(e.when||''),where:String(e.where||''),before:String(e.before||'')}))});
@@ -19,7 +19,7 @@ function cleanJournal(j){
 function clean(d){
   if(!d||!Array.isArray(d.habits))throw Error('ungültig');
   const f=fresh(),s={};for(const k in f)s[k]=d[k]??f[k];
-  s.journal=cleanJournal(s.journal);s.habits=s.habits.map(habit);s.mod=num(s.mod);s.name=String(s.name||'');s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
+  s.journal=cleanJournal(s.journal);s.habits=s.habits.map(habit);s.mod=num(s.mod);s.name=String(s.name||'');{const q=s.about||{},t=x=>String(x??'').slice(0,500);s.about=num(q.at)?{at:num(q.at),hard:(Array.isArray(q.hard)?q.hard:[]).map(t),tried:t(q.tried),change:t(q.change),weight:t(q.weight)}:{}}s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
   for(const c of Object.values(s.checkins)){c.mood=num(c.mood,-1);c.urge=num(c.urge);c.at=num(c.at)}
   s.opt={...OPT,...s.opt};s.opt.lock=num(s.opt.lock);s.opt.perDay=num(s.opt.perDay,30);
   s.reviews=Object.fromEntries(Object.entries(s.reviews||{}).map(([k,v])=>[k,{goal:String(v.goal||''),at:num(v.at)}]));
@@ -111,23 +111,10 @@ const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}<
 function ring(h,size){const R=52,p=Math.min(1,age(h)/DAY/(next(h)||h.target));return `<svg class="ring" viewBox="0 0 120 120" style="width:${size}px;--c:${COLORS[h.color]}"><circle cx="60" cy="60" r="${R}"/><circle class="p" cx="60" cy="60" r="${R}" stroke-dasharray="${2*Math.PI*R}" stroke-dashoffset="${2*Math.PI*R*(1-Math.max(.02,p))}"/><text x="60" y="66">${h.icon}</text></svg>`}
 /* Baum wächst mit der Serie */
 /* Einrichtung */
-let step=0,draft={picks:[],own:'',date:dk(),target:30,why:S.motivation};
 function syncForm(){
   if(cfg)return `<p>✓ Dieses Gerät ist verbunden.</p><p class="muted">Der GitHub-Schlüssel liegt auf diesem Gerät. Geht es verloren, lösch den Schlüssel bei GitHub.</p><p class="muted" id="sync">${esc(syncState)}</p>${btn('syncnow','Jetzt synchronisieren')}${btn('unlink','Gerät trennen','ghost')}`;
   return `<p class="muted">Gleiche Daten auf iPhone und MacBook, verschlüsselt. Auf beiden Geräten denselben Schlüssel und dasselbe Passwort eingeben.</p><p><a href="https://github.com/settings/tokens/new?scopes=gist&description=Klar%20Sync" target="_blank" rel="noopener">1. Schlüssel bei GitHub erstellen ↗</a></p><input id="token" type="password" placeholder="2. Schlüssel (ghp_…)" autocomplete="off"><input id="pass" type="password" placeholder="3. Sync-Passwort (mind. 8 Zeichen)">${btn('link','Verbinden','pri')}<p class="muted" id="sync">${esc(syncState)}</p>`;
 }
-function onboarding(){
-  if(draft.link)return `<div class="ob"><h1>Gerät verbinden</h1><div class="obbody">${syncForm()}</div>${btn('linkview','Zurück','ghost')}</div>`;
-  const pages=[
-    ['Werde klar.','Dein Ziel, dein Tempo. Deine Einträge bleiben privat.','<div class="orb"></div>'],
-    ['Woran willst du arbeiten?','Wähl dein wichtigstes Ziel.',PRESETS.map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
-    ['Seit wann?','Und welche Marke willst du zuerst knacken?',`<input id="date" type="date" max="${dk()}" value="${draft.date}"><div class="chips">${[7,30,90,365].map(n=>btn('target',n+' Tage','chip'+(draft.target===n?' on':''),n)).join('')}</div>`],
-    ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`<textarea id="why" rows="5" placeholder="Ein Grund pro Zeile">${esc(draft.why)}</textarea>`]];
-  const [h,sub,body]=pages[step];
-  return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===3?'Starten':step?'Weiter':'Los geht\'s','pri')}${step?btn('prev','Zurück','ghost'):btn('linkview','Ich habe schon Daten auf einem anderen Gerät','ghost')}</div>`;
-}
-function readOb(){if($('#own'))draft.own=$('#own').value.trim();if($('#date'))draft.date=$('#date').value||dk();if($('#why'))draft.why=$('#why').value.trim()}
-
 /* Ränge: nach der besten Serie freigeschaltet, gehen nie verloren. Das spätere Belohnungssystem kann hier andocken. */
 const RANKS=[
   [1,'Neustart','#d08b5b','<path d="M24 9l13 14h-8v15H19V23h-8z"/>'],
@@ -157,13 +144,13 @@ function drawWhy(){
 function setWhys(list){S.motivation=list.join('\n');touch();save();drawWhy()}
 /* Großer Timer auf der Startseite */
 function hero(h){
-  const d=days(h),n=nextRank(d)?.[0],R=88,C=2*Math.PI*R,p=Math.max(.02,Math.min(1,age(h)/DAY/(n||h.target))),a=p*2*Math.PI;
+  const d=days(h),n=nextRank(d)?.[0],g=d<h.target?h.target:n||h.target,R=88,C=2*Math.PI*R,p=Math.max(.02,Math.min(1,age(h)/DAY/g)),a=p*2*Math.PI;
   return `<button class="hero-timer" data-a="open" data-v="${h.id}" aria-label="${esc(h.name)}: ${d} Tage, Details öffnen">
   <span class="pill">${h.icon} ${esc(h.name)}</span>
   <span class="orbit"><span class="aura"></span><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff7ac3"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="${R}"/><circle class="arc" cx="100" cy="100" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/><circle class="knob" cx="${100+R*Math.sin(a)}" cy="${100-R*Math.cos(a)}" r="7"/></svg>
-  <span class="core"><i>🔥</i><em>${d}</em><u>${d===1?'Tag':'Tage'}</u></span></span>
+  <span class="core"><i>🔥</i><em>${d}</em><u>${d<h.target?'von '+h.target+' Tagen':d===1?'Tag':'Tage'}</u></span></span>
   <span class="units" data-units="${h.id}" ${S.opt.secs?'':'hidden'}><span><b></b>Std</span><span><b></b>Min</span><span><b></b>Sek</span></span>
-  <span class="goal">${toRank(d)} ›</span></button>
+  <span class="goal">${d<h.target?`Dein Ziel: <b>${nice(h.start+h.target*DAY)}</b>`:`<b>Ziel erreicht 🎉</b> Tipp für ein neues`}<small>${toRank(d)} ›</small></span></button>
   ${btn('backmain','Rückschlag eintragen','ghost')}`;
 }
 /* Hauptseiten */
@@ -172,14 +159,14 @@ const views={
 home(){
   const t=dk(),c=S.checkins[t];
   const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<span class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></span>`}).join('');
-  return `<h1>Timer</h1><div class="week">${week}</div>
+  return `<h1>Startseite</h1><div class="week">${week}</div>
   ${main()?hero(main()):card('',btn('add','Timer starten','pri'))}
   ${reviewDue()?`<button class="due" data-a="week"><span>📅</span><div><b>Dein Wochenrückblick ist da</b><small>2 Minuten, dann ein Vorsatz</small></div></button>`:''}
   ${intention()?card('',`<small>Dein Vorsatz</small><p class="why">${esc(intention())}</p>`):''}
   ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
   ${btn('evening',J().days[t]?.closed?'✓ Stimmung eingetragen · ändern':'Wie war dein Tag?','glass')}
-  ${main()?`<button class="saved" data-a="go" data-v="settings"><span>⌛</span><div><small>Gesparte Zeit</small><b>${duration(savedMinutes())}</b><small>${S.opt.perDay} Min pro sauberem Tag</small></div></button>`:''}
-  ${S.opt.feed?`<h2 class="sec">Heute für dich</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span></button>`).join('')}</div>`:''}`;
+  ${timeGoal(main())?`<button class="saved" data-a="go" data-v="settings"><span>⌛</span><div><small>Gesparte Zeit</small><b>${duration(savedMinutes())}</b><small>${S.opt.perDay} Min pro sauberem Tag</small></div></button>`:''}
+  ${S.opt.feed?`<h2 class="sec">Dein Feed heute</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span></button>`).join('')}</div>`:''}`;
 },
 stats(){
   const cs=Object.entries(S.checkins).sort(),y=month.getFullYear(),m=month.getMonth(),back=new Set(S.habits.flatMap(h=>h.history.map(e=>dk(e.at))));
@@ -211,12 +198,14 @@ settings(){
   const o=S.opt,pts=points(),sw=(a,v,label,on,sub='')=>`<button class="switch${on?' on':''}" data-a="${a}" data-v="${v}" role="switch" aria-checked="${on}"><span>${label}${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
   const pick=(k,list)=>`<div class="chips">${list.map(([v,t])=>btn('opt',t,'chip'+(o[k]===v?' on':''),k+'|'+v)).join('')}</div>`;
   return `<div class="bhead"><h1>Einstellungen</h1><button class="mini gear" data-a="go" data-v="me" aria-label="Zurück">‹</button></div>
-  ${card('Allgemein',sw('sound','','Töne',S.sound)+sw('toggle','task','Aufgabe des Tages',o.task,'Jeden Tag eine zufällige Aufgabe')+sw('toggle','feed','Feed „Heute für dich“',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','calm','Weniger Animationen',o.calm))}
+  ${card('Allgemein',sw('sound','','Töne',S.sound)+sw('toggle','task','Aufgabe des Tages',o.task,'Jeden Tag eine zufällige Aufgabe')+sw('toggle','feed','Dein Feed auf der Startseite',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','calm','Weniger Animationen',o.calm))}
   ${card('Farbthema',`<p class="muted">Deine Belohnungen. Du hast ⭐ ${pts} Punkte.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${o.theme===id?'on':''}" data-a="theme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':o.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
-  ${card('Gesparte Zeit',`<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`)}
+  ${timeGoal(main())?card('Gesparte Zeit',`<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`):''}
   ${card('Code-Sperre',`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${S.pin?'Neuer Code, 4 Ziffern (leer = aus)':'Code festlegen, 4 Ziffern'}">${btn('setpin','Code übernehmen')}${S.pin?`<p class="muted">Code wieder verlangen:</p>${pick('lock',[[0,'Sofort'],[1,'Nach 1 Min'],[5,'Nach 5 Min']])}`:''}<p class="muted">Der Code ist ein Sichtschutz, keine Verschlüsselung.</p>`)}
   ${card('Dein Name',`<input id="myname" placeholder="Für dein Versprechen" value="${esc(S.name)}">${btn('savename','Speichern')}`)}
-  ${fold(icon('sync')+'iPhone & MacBook synchronisieren',syncForm())}
+  ${card('Meine Antworten',`<p class="muted">Deine Fragen aus der Einrichtung, zum Ändern und Teilen.</p>${btn('answers','Ansehen')}`)}
+  ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
+  ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
   ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
   ${fold(icon('shield')+'Seiten blockieren',`<p class="muted">Diese App kann nichts sperren. Das macht dein iPhone:</p><p>1. Bildschirmzeit → Beschränkungen → Webinhalte → Websites für Erwachsene einschränken.<br>2. Unter „Nie erlauben“ eigene Seiten eintragen.<br>3. Für die Bildersuche: App „CleanBrowsing“, Family Filter.</p>`+S.sites.map((s,i)=>`<div class="item"><span>${esc(s)}</span>${btn('delsite','✕','',i)}</div>`).join('')+`<input id="site" placeholder="Seite für deine Liste">${btn('addsite','Hinzufügen')}${btn('copysites','Liste kopieren')}`)}
   ${fold(icon('lock')+'Daten',`<p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
@@ -234,7 +223,7 @@ function render(){
   else{app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');scrollTo(0,0);render.last=view}
   app.classList.toggle('wide',tab==='journal'&&!ob&&!locked);
   app.innerHTML=locked?lockScreen():ob?onboarding():views[tab]();
-  nav.innerHTML=[['home','home','Timer'],['journal','book','Journal'],['sos','bolt','Notfall'],['stats','chart','Verlauf'],['me','user','Ich']].map(([k,i,t])=>btn(k==='sos'?'sos':'go',icon(i)+t,k===tab||(k==='me'&&tab==='settings')?'on':k==='sos'?'mid':'',k)).join('');
+  drawNav();
   app.querySelectorAll('input,textarea').forEach(e=>{if(!e.ariaLabel&&e.placeholder)e.ariaLabel=e.placeholder});
   live();
 }
@@ -257,6 +246,7 @@ function detail(id){
   layer(`<h1>${esc(h.name)}</h1><div class="center"><strong class="clock" data-live="${h.id}"></strong></div>
   ${family(h)}
   ${stats([[best(h),'Bestwert'],[avg,'Schnitt'],[h.history.length,'Neustarts']])}
+  ${card('Dein Ziel',`<p class="muted">${days(h)<h.target?`${dayN(h.target)}, geschafft am ${nice(h.start+h.target*DAY)}.`:`${dayN(h.target)} geschafft. Stark.`}</p><div class="chips">${[7,30,90,365].map(n=>btn('goal',n+' Tage','chip'+(h.target===n?' on':''),n)).join('')}</div><div class="row add"><input id="newgoal" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl" data-enter="goalown">${btn('goalown','✓','plus')}</div>`)}
   ${card('Meilensteine',`<div class="path">${[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).map(m=>`<div class="${days(h)>=m?'got':m===n?'cur':''}"><i>${days(h)>=m?'✓':''}</i>Tag ${m}${RANKS.find(r=>r[0]===m)?' · '+RANKS.find(r=>r[0]===m)[1]:''}${m===h.target?' · dein Ziel':''}</div>`).join('')}</div><input id="mark" type="number" inputmode="numeric" min="1" placeholder="Eigener Meilenstein (Tage)">${btn('addmark','Hinzufügen')}`)}
   ${card('Rückschläge',h.history.slice(-5).reverse().map(e=>`<div class="item"><span>${new Date(e.at).toLocaleDateString('de-DE')} · nach ${Math.floor(e.ms/DAY)} ${Math.floor(e.ms/DAY)===1?'Tag':'Tagen'}${[e.when,e.where,e.before,e.what].some(Boolean)?'<br><small class="muted">'+esc([e.when,e.where,e.before,e.what].filter(Boolean).join(' · '))+'</small>':''}</span></div>`).join('')||'<p class="muted">Keine eingetragen.</p>')}
   ${btn('back','Rückschlag eintragen')}${btn('edit','Bearbeiten')}`);
@@ -265,7 +255,7 @@ function editor(h){
   form=h?{...h}:{id:'',name:'',icon:'🎯',color:S.habits.length%COLORS.length,start:Date.now(),target:30};drawEditor();
 }
 function drawEditor(){
-  layer(`<h1>${form.id?'Bearbeiten':'Neuer Timer'}</h1><input id="name" placeholder="Name" value="${esc(form.name)}"><div class="chips">${['🎯','🛡️','🧠','📱','🍭','🌙','💪','📚','🚭'].map(i=>btn('emoji',i,'chip'+(form.icon===i?' on':''),i)).join('')}</div><div class="chips">${COLORS.map((c,i)=>`<button class="dot${form.color===i?' on':''}" style="background:${c}" data-a="color" data-v="${i}" aria-label="Farbe ${i+1}"></button>`).join('')}</div><p class="muted">Start</p><input id="start" type="date" max="${dk()}" value="${dk(form.start)}"><p class="muted">Ziel in Tagen</p><input id="target" type="number" inputmode="numeric" min="1" value="${form.target}">${btn('savehabit','Speichern','pri')}`);
+  layer(`<h1>${form.id?'Bearbeiten':'Neuer Timer'}</h1><input id="name" placeholder="Name" value="${esc(form.name)}"><div class="chips">${['🎯','🛡️','🧠','📱','🍭','🌙','💪','📚','🚭'].map(i=>btn('emoji',i,'chip'+(form.icon===i?' on':''),i)).join('')}</div><div class="chips">${COLORS.map((c,i)=>`<button class="dot${form.color===i?' on':''}" style="background:${c}" data-a="color" data-v="${i}" aria-label="Farbe ${i+1}"></button>`).join('')}</div><p class="muted">Erster Tag (ab hier zählt der Timer)</p><input id="start" type="date" max="${dk()}" value="${dk(form.start)}"><p class="muted">Wie viele Tage willst du schaffen?</p><input id="target" type="number" inputmode="numeric" min="1" value="${form.target}">${btn('savehabit','Speichern','pri')}`);
 }
 function readEditor(){form.name=$('#name').value.trim();const d=$('#start').value;if(d&&d!==dk(form.start))form.start=d===dk()?Date.now():new Date(d+'T00:00').getTime();form.target=Math.max(1,num($('#target').value,30))}
 const HELP=[
@@ -351,15 +341,6 @@ link:async()=>{const t=$('#token').value.trim(),p=$('#pass').value;status('Verbi
 syncnow:()=>{sync()},
 unlink:()=>{if(!confirm('Dieses Gerät trennen? Deine Daten bleiben hier.'))return;cfg=null;syncState='';localStorage.removeItem(SK)},
 go:v=>{tab=v},
-pick:v=>{readOb();draft.picks=[v];draft.own=''},
-target:v=>{readOb();draft.target=+v},
-prev:()=>{readOb();step--},
-next:()=>{readOb();
-  if(step===1&&!draft.picks.length&&!draft.own)return toast('Wähl ein Ziel');
-  if(step<3){step++;return}
-  const start=draft.date===dk()?Date.now():new Date(draft.date+'T00:00').getTime();
-  const list=PRESETS.filter(p=>draft.picks.includes(p[1]));if(draft.own)list.splice(0,list.length,['🎯',draft.own]);
-  S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,start,target:draft.target}));S.motivation=draft.why;touch();save();party()},
 pledgeview:()=>layer(`<h1>Dein Versprechen</h1><p>„Heute bleibe ich bei meinem Ziel.“</p><p class="muted">Unterschreib mit deinem Namen.</p><input id="sign" class="sign" placeholder="Dein Name" value="${esc(S.name)}" autocomplete="off">${btn('pledge','Versprechen','pri')}`),
 pledge:()=>{const n=$('#sign').value.trim();if(!n)return toast('Schreib deinen Namen hin');if(n!==S.name){S.name=n;touch()}S.pledges[dk()]=Date.now();save();layer('');party()},
 routine:()=>routine(0),

@@ -1,5 +1,5 @@
-const C='klar-v15';
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','style.css','app.js','sync.js','journal.js','daily.js','review.js','fun.js','icon.png']))));
+const C='klar-v16';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','style.css','app.js','sync.js','journal.js','daily.js','review.js','fun.js','ob.js','icon.png']))));
 // Erst Netz (damit Updates ankommen), offline aus dem Cache
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
