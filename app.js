@@ -4,11 +4,11 @@ const PRESETS=[['🛡️','Pornografie vermeiden'],['🧠','Masturbation reduzie
 const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
-const OPT={lock:0,perDay:30,theme:'violet',feed:true,task:true,secs:true,calm:false};
-const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],about:{},sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
+const OPT={lock:0,perDay:30,theme:'violet',feed:true,saved:true,task:true,secs:true,calm:false};
+const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],about:{},cheered:{},sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const habit=h=>({id:/^\w+$/.test(h.id)?h.id:uid(),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||''),when:String(e.when||''),where:String(e.where||''),before:String(e.before||'')}))});
+const habit=h=>({id:h.id&&/^\w+$/.test(h.id)?h.id:'h'+num(h.start,Date.now()).toString(36),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||''),when:String(e.when||''),where:String(e.where||''),before:String(e.before||'')}))});
 function cleanJournal(j){
   const str=x=>String(x??''),days={};
   for(const[k,d]of Object.entries(j?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]={
@@ -19,7 +19,7 @@ function cleanJournal(j){
 function clean(d){
   if(!d||!Array.isArray(d.habits))throw Error('ungültig');
   const f=fresh(),s={};for(const k in f)s[k]=d[k]??f[k];
-  s.journal=cleanJournal(s.journal);s.habits=s.habits.map(habit);s.mod=num(s.mod);s.name=String(s.name||'');{const q=s.about||{},t=x=>String(x??'').slice(0,500);s.about=num(q.at)?{at:num(q.at),hard:(Array.isArray(q.hard)?q.hard:[]).map(t),tried:t(q.tried),change:t(q.change),weight:t(q.weight)}:{}}s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
+  s.journal=cleanJournal(s.journal);s.habits=s.habits.map(habit);s.mod=num(s.mod);s.name=String(s.name||'');s.cheered={...s.cheered};{const q=s.about||{},t=x=>String(x??'').slice(0,500);s.about=num(q.at)?{at:num(q.at),hard:(Array.isArray(q.hard)?q.hard:[]).map(t),tried:t(q.tried),change:t(q.change),weight:t(q.weight)}:{}}s.gone=s.gone.map(String);s.marks=s.marks.map(x=>num(x)).filter(x=>x>0);
   for(const c of Object.values(s.checkins)){c.mood=num(c.mood,-1);c.urge=num(c.urge);c.at=num(c.at)}
   s.opt={...OPT,...s.opt};s.opt.lock=num(s.opt.lock);s.opt.perDay=num(s.opt.perDay,30);
   s.reviews=Object.fromEntries(Object.entries(s.reviews||{}).map(([k,v])=>[k,{goal:String(v.goal||''),at:num(v.at)}]));
@@ -148,9 +148,9 @@ function hero(h){
   return `<button class="hero-timer" data-a="open" data-v="${h.id}" aria-label="${esc(h.name)}: ${d} Tage, Details öffnen">
   <span class="pill">${h.icon} ${esc(h.name)}</span>
   <span class="orbit"><span class="aura"></span><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff7ac3"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="${R}"/><circle class="arc" cx="100" cy="100" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/><circle class="knob" cx="${100+R*Math.sin(a)}" cy="${100-R*Math.cos(a)}" r="7"/></svg>
-  <span class="core"><i>🔥</i><em>${d}</em><u>${d<h.target?'von '+h.target+' Tagen':d===1?'Tag':'Tage'}</u></span></span>
+  <span class="core">${FIRE}<em>${d}</em><u>${d<h.target?'von '+h.target+' Tagen':d===1?'Tag':'Tage'}</u></span></span>
   <span class="units" data-units="${h.id}" ${S.opt.secs?'':'hidden'}><span><b></b>Std</span><span><b></b>Min</span><span><b></b>Sek</span></span>
-  <span class="goal">${d<h.target?`Dein Ziel: <b>${nice(h.start+h.target*DAY)}</b>`:`<b>Ziel erreicht 🎉</b> Tipp für ein neues`}<small>${toRank(d)} ›</small></span></button>
+  <span class="goal">${d<h.target?`Dein Ziel: <b>${nice(h.start+h.target*DAY)}</b>`:`<b>Ziel erreicht 🎉</b>`}<small>${toRank(d)} ›</small></span></button>
   ${btn('backmain','Rückschlag eintragen','ghost')}`;
 }
 /* Hauptseiten */
@@ -159,14 +159,14 @@ const views={
 home(){
   const t=dk(),c=S.checkins[t];
   const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<span class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></span>`}).join('');
-  return `<h1>Startseite</h1><div class="week">${week}</div>
+  return `<div class="bhead head"><h1>Startseite</h1>${S.opt.saved&&timeGoal(main())?`<button class="timechip" data-a="timesheet" aria-label="Gesparte Zeit: ${duration(savedMinutes())}, ändern">⌛ <b>${duration(savedMinutes())}</b></button>`:''}</div><div class="week">${week}</div>
   ${main()?hero(main()):card('',btn('add','Timer starten','pri'))}
   ${reviewDue()?`<button class="due" data-a="week"><span>📅</span><div><b>Dein Wochenrückblick ist da</b><small>2 Minuten, dann ein Vorsatz</small></div></button>`:''}
   ${intention()?card('',`<small>Dein Vorsatz</small><p class="why">${esc(intention())}</p>`):''}
   ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
   ${btn('evening',J().days[t]?.closed?'✓ Stimmung eingetragen · ändern':'Wie war dein Tag?','glass')}
-  ${timeGoal(main())?`<button class="saved" data-a="go" data-v="settings"><span>⌛</span><div><small>Gesparte Zeit</small><b>${duration(savedMinutes())}</b><small>${S.opt.perDay} Min pro sauberem Tag</small></div></button>`:''}
-  ${S.opt.feed?`<h2 class="sec">Dein Feed heute</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span></button>`).join('')}</div>`:''}`;
+  ${main()&&days(main())>=main().target?`<section class="card reached"><i>🏆</i><h2>Stark! Du bist schon so weit gekommen.</h2><p class="muted">${dayN(main().target)} sind geschafft. Setz dir ein neues Ziel.</p>${btn('goalsheet','Neues Ziel setzen','pri')}</section>`:''}
+  ${S.opt.feed?`<section class="feedbox"><h2>✨ Dein Feed heute</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span><em>›</em></button>`).join('')}</div></section>`:''}`;
 },
 stats(){
   const cs=Object.entries(S.checkins).sort(),y=month.getFullYear(),m=month.getMonth(),back=new Set(S.habits.flatMap(h=>h.history.map(e=>dk(e.at))));
@@ -182,7 +182,7 @@ stats(){
   <div class="rank">${emblem(cur||RANKS[0],!!cur,'big')}<div><small>Dein Rang</small><b>${cur?cur[1]:'Noch keiner'}</b>${up?`<div class="bar"><i style="width:${top1/up[0]*100}%"></i></div><small>Noch ${up[0]-top1} ${up[0]-top1===1?'Tag':'Tage'} bis ${up[1]}</small>`:'<small>Alles erreicht</small>'}</div></div>
   <div class="ranks">${RANKS.map(r=>`<div class="${r[0]<=top1?'got':''}"${r[0]<=top1?` data-a="showrank" data-v="${r[0]}" role="button" tabindex="0"`:''}>${emblem(r,r[0]<=top1)}<b>${r[1].replace('Selbstbeherrscht','Selbst\u00adbeherrscht').replace('Unerschütterlich','Uner\u00adschütterlich')}</b><small>${r[0]} ${r[0]===1?'Tag':'Tage'}</small></div>`).join('')}</div>`,'trophies')}
   ${rewardsCard()}
-  ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2><span>⭐ ${pts}</span></div><p class="muted">Jeden Montag neu. Hol dir die Punkte bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name}</b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts}`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${goal?`Noch ${goal[2]-pts} Punkte bis zum Farbthema „${goal[1]}“.`:'Alle Farbthemen freigeschaltet.'}</p>${btn('go','Belohnungen ansehen','ghost','settings')}`)}
+  ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2>${starBtn(pts)}</div><p class="muted">Jeden Montag neu. Hol dir die Punkte bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name}</b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts}`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${goal?`Noch ${goal[2]-pts} Punkte bis zum Farbthema „${goal[1]}“.`:'Alle Farbthemen freigeschaltet.'}</p>${btn('shop','Was kann ich mit ⭐ machen?','ghost')}`)}
   ${patterns()}
   <div class="flame"><span>Beste Serie</span><b><i>🔥</i>${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
   ${card('Versuchung, letzte 7 Tage',`${cs.some(([k])=>k>=dk(Date.now()-6*DAY))?`<div class="chart">${bars}</div>`:'<p class="muted">Sobald du deinen Tag abschließt, erscheint hier der Verlauf.</p>'}${top&&top[1]>=3?`<p class="muted">In deinen Einträgen kam „${esc(top[0])}“ öfter vor.</p>`:''}`)}
@@ -200,14 +200,13 @@ settings(){
   return `<div class="bhead"><h1>Einstellungen</h1><button class="mini gear" data-a="go" data-v="me" aria-label="Zurück">‹</button></div>
   ${card('Allgemein',sw('sound','','Töne',S.sound)+sw('toggle','task','Aufgabe des Tages',o.task,'Jeden Tag eine zufällige Aufgabe')+sw('toggle','feed','Dein Feed auf der Startseite',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','calm','Weniger Animationen',o.calm))}
   ${card('Farbthema',`<p class="muted">Deine Belohnungen. Du hast ⭐ ${pts} Punkte.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${o.theme===id?'on':''}" data-a="theme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':o.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
-  ${timeGoal(main())?card('Gesparte Zeit',`<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`):''}
+  ${timeGoal(main())?card('Gesparte Zeit',`${sw('toggle','saved','Oben auf der Startseite anzeigen',o.saved)}<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`):''}
   ${card('Code-Sperre',`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${S.pin?'Neuer Code, 4 Ziffern (leer = aus)':'Code festlegen, 4 Ziffern'}">${btn('setpin','Code übernehmen')}${S.pin?`<p class="muted">Code wieder verlangen:</p>${pick('lock',[[0,'Sofort'],[1,'Nach 1 Min'],[5,'Nach 5 Min']])}`:''}<p class="muted">Der Code ist ein Sichtschutz, keine Verschlüsselung.</p>`)}
   ${card('Dein Name',`<input id="myname" placeholder="Für dein Versprechen" value="${esc(S.name)}">${btn('savename','Speichern')}`)}
   ${card('Meine Antworten',`<p class="muted">Deine Fragen aus der Einrichtung, zum Ändern und Teilen.</p>${btn('answers','Ansehen')}`)}
   ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
   ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
   ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
-  ${fold(icon('shield')+'Seiten blockieren',`<p class="muted">Diese App kann nichts sperren. Das macht dein iPhone:</p><p>1. Bildschirmzeit → Beschränkungen → Webinhalte → Websites für Erwachsene einschränken.<br>2. Unter „Nie erlauben“ eigene Seiten eintragen.<br>3. Für die Bildersuche: App „CleanBrowsing“, Family Filter.</p>`+S.sites.map((s,i)=>`<div class="item"><span>${esc(s)}</span>${btn('delsite','✕','',i)}</div>`).join('')+`<input id="site" placeholder="Seite für deine Liste">${btn('addsite','Hinzufügen')}${btn('copysites','Liste kopieren')}`)}
   ${fold(icon('lock')+'Daten',`<p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
 }};
 

@@ -73,16 +73,25 @@ function checkPerfect(){
 
 /* ---------- Eigene Belohnungen ---------- */
 const spent=()=>Object.values(S.spent).reduce((a,b)=>a+b,0),balance=()=>points()-spent();
+const starBtn=n=>`<button class="stars" data-a="shop" aria-label="${n} Sterne, Belohnungen ansehen">⭐ ${n} ›</button>`;
+const rewardRow=(r,have,del)=>`<div class="chal${have>=r.cost?' done':''}"><div><b>${esc(r.name)}</b><small>${Math.min(have,r.cost)} / ${r.cost} ⭐</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,have/r.cost*100))}%"></i></div></div>${have>=r.cost?btn('redeem','Einlösen','claim',r.id):''}${del?`<button class="mini" data-a="delreward" data-v="${r.id}" aria-label="${esc(r.name)} löschen">✕</button>`:''}</div>`;
+function shop(){
+  const have=balance(),pts=points();
+  layer(`<h1>Deine Sterne</h1><div class="starbig">⭐ ${have}</div>
+  ${card('Deine Belohnungen',S.rewards.length?S.rewards.map(r=>rewardRow(r,have)).join(''):'<p class="muted">Noch keine. Leg im Verlauf unter „Eigene Belohnung“ fest, was du dir gönnen willst.</p>')}
+  ${card('Farbthemen',`<p class="muted">Schalten sich frei, je mehr Sterne du insgesamt gesammelt hast (${pts}). Sie kosten nichts.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${S.opt.theme===id?'on':''}" data-a="shoptheme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':S.opt.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
+  ${btn('close','Fertig','pri')}`);
+}
 function rewardsCard(){
   const have=balance();
-  return card('',`<div class="bhead"><h2>Deine Belohnungen</h2><span>⭐ ${have}</span></div><p class="muted">Leg fest, was du dir verdienst. Punkte gibt es für Challenges und für jeden Tag, an dem alles erledigt ist (+10).</p>${S.rewards.map(r=>`<div class="chal${have>=r.cost?' done':''}"><div><b>${esc(r.name)}</b><small>${Math.min(have,r.cost)} / ${r.cost} ⭐</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,have/r.cost*100))}%"></i></div></div>${have>=r.cost?btn('redeem','Einlösen','claim',r.id):''}<button class="mini" data-a="delreward" data-v="${r.id}" aria-label="${esc(r.name)} löschen">✕</button></div>`).join('')}<input id="rname" placeholder="z. B. neues Gym-Shirt" aria-label="Name der Belohnung"><div class="row"><input id="rcost" type="number" inputmode="numeric" min="10" placeholder="Punkte, z. B. 600" aria-label="Preis in Punkten">${btn('addreward','+ Hinzufügen')}</div>`,'rewards');
+  return card('',`<div class="bhead"><h2>Deine Belohnungen</h2>${starBtn(have)}</div><p class="muted">Sterne gibt es für Challenges und perfekte Tage.</p>${S.rewards.map(r=>rewardRow(r,have,true)).join('')}<details class="addr"><summary>+ Eigene Belohnung</summary><input id="rname" placeholder="z. B. neues Gym-Shirt" aria-label="Name der Belohnung"><input id="rcost" type="number" inputmode="numeric" min="10" placeholder="Preis in Sternen, z. B. 600" aria-label="Preis in Sternen">${btn('addreward','Hinzufügen','pri')}</details>`,'rewards');
 }
 
 Object.assign(A,{
 kin:v=>{const h=find(opened),m=member(familySeed(h),+v),b=document.querySelector(`.kin[data-v="${v}"]`);b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');$('#say').innerHTML=`<b>${m.name}</b> (Tag ${+v+1}): „${SAYS[(+v+Math.random()*SAYS.length|0)%SAYS.length]}“`},
-addreward:()=>{const name=$('#rname').value.trim(),cost=Math.round(num($('#rcost').value));if(!name||cost<10)return toast('Name und mindestens 10 Punkte');S.rewards.push({id:uid(),name,cost});touch();save()},
+addreward:()=>{const name=$('#rname').value.trim(),cost=Math.round(num($('#rcost').value));if(!name||cost<10)return toast('Name und mindestens 10 Sterne');S.rewards.push({id:uid(),name,cost});touch();save()},
 delreward:v=>{if(confirm('Belohnung löschen?')){S.rewards=S.rewards.filter(r=>r.id!==v);touch();save()}},
-redeem:v=>{const r=S.rewards.find(r=>r.id===v);if(!r||balance()<r.cost||!confirm(`„${r.name}“ für ${r.cost} Punkte einlösen?`))return;S.spent[uid()]=r.cost;save();
+redeem:v=>{const r=S.rewards.find(r=>r.id===v);if(!r||balance()<r.cost||!confirm(`„${r.name}“ für ${r.cost} Sterne einlösen?`))return;S.spent[uid()]=r.cost;save();if(!$('#layer').hidden)shop();
   fx(`<div class="rays" style="--c:#fbbf24"></div><div class="bigcheck">🎁</div><small>Verdient</small><h1>${esc(r.name)}</h1><p>Hol sie dir. Du hast sie dir erarbeitet.</p><em>Antippen zum Weiter</em>`,'win');party('rank')},
 showrank:v=>{const r=RANKS.find(r=>r[0]===+v);if(r)rankMoment(r)}});
 rerender.push('addreward','delreward','redeem');

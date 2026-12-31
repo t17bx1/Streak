@@ -172,10 +172,10 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 .storm{position:absolute!important;left:-30%;bottom:14vh;font-size:9rem;animation:storm 2.2s ease-in forwards;z-index:2}@keyframes storm{to{left:120%;transform:rotate(14deg) scale(1.3)}}
 .rewards .row{display:flex;gap:8px;align-items:center}.rewards .row>*{flex:1;min-width:0;margin:0}.rewards .chal .mini{width:40px;min-height:40px;margin:0}.chal .claim{flex:none}
 
-nav{touch-action:none;user-select:none;-webkit-user-select:none}
+nav,nav *{-webkit-touch-callout:none}nav{touch-action:none;user-select:none;-webkit-user-select:none}
 nav .glide{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px)/5);border-radius:22px;background:var(--a3);transition:transform .42s cubic-bezier(.3,1.35,.4,1),scale .25s;pointer-events:none}
-nav.drag .glide{transition:transform .07s linear,scale .25s;scale:1.08 1.12;box-shadow:0 0 22px color-mix(in srgb,var(--a) 55%,transparent)}
-[data-dir] .enter>*{animation-name:fromright}[data-dir=left] .enter>*{animation-name:fromleft}.ob{overflow-x:clip}
+nav.drag .glide{transition:scale .25s;scale:1.08 1.12;box-shadow:0 0 22px color-mix(in srgb,var(--a) 55%,transparent)}
+[data-dir] #app.enter>*{animation:none}[data-dir] #app.enter{animation:fromright .3s cubic-bezier(.2,.8,.2,1)}[data-dir=left] #app.enter{animation-name:fromleft}.ob{overflow-x:clip}
 @keyframes fromright{from{opacity:0;translate:28px 0}}@keyframes fromleft{from{opacity:0;translate:-28px 0}}
 .art{display:block;width:100%;max-height:30vh;margin:4px 0 14px}
 .art .sun{fill:var(--a);animation:rise 2.4s cubic-bezier(.2,.8,.2,1) both}.art .halo{fill:var(--a);opacity:.14;transform-origin:226px 78px;animation:breathe 4s ease-in-out infinite}
@@ -190,3 +190,21 @@ nav.drag .glide{transition:transform .07s linear,scale .25s;scale:1.08 1.12;box-
 .prev{margin-top:16px;text-align:center;color:#c5c0e8}.q{margin-top:20px;font-weight:700}
 .filebtn{display:block;text-align:center;font-weight:650;cursor:pointer;border:1px solid #ffffff12;border-radius:16px;padding:14px;margin-top:10px;background:#221f2e}.filebtn input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
 .hero-timer .goal small{display:block;margin-top:4px}
+
+.head{margin-bottom:12px}.head h1{margin:0}.timechip{width:auto;min-height:44px;margin:0;padding:6px 14px;border-radius:99px;background:linear-gradient(135deg,#12302d,#17151f);border-color:#2dd4bf55;font-size:.9rem}
+.fire{display:block;position:relative;width:38px;height:46px;margin:0 auto 2px}.fire svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px #ff8a3d)}
+.fire path{transform-origin:24px 58px;transform-box:view-box}.fire .f1{fill:#ff6a2b;animation:flick 1.3s ease-in-out infinite}.fire .f2{fill:#ffac33;animation:flick .9s ease-in-out -.3s infinite reverse}.fire .f3{fill:#fff0a8;animation:flick .7s ease-in-out infinite}
+.fire b{position:absolute;bottom:60%;left:48%;width:4px;height:4px;border-radius:50%;background:#ffc14d;animation:ember 1.8s ease-out infinite}.fire b:nth-of-type(2){left:28%;animation-delay:.6s}.fire b:nth-of-type(3){left:68%;animation-delay:1.2s}
+@keyframes flick{0%,100%{transform:scale(1) skewX(0)}30%{transform:scale(.94,1.09) skewX(3deg)}65%{transform:scale(1.05,.93) skewX(-3deg)}}@keyframes ember{from{opacity:1;translate:0 0}to{opacity:0;translate:6px -30px;scale:.3}}
+.feedbox{margin-top:16px;padding:16px 14px 6px;border-radius:26px;border:1.5px solid transparent;background:linear-gradient(#131119,#131119) padding-box,linear-gradient(140deg,var(--a),#ffffff14 45%,#2dd4bf88) border-box;box-shadow:0 10px 30px color-mix(in srgb,var(--a) 14%,transparent)}
+.feedbox h2{margin:0 4px 4px}.feed button{margin:0;padding:12px 4px;background:none;border:0;border-top:1px solid #ffffff12;border-radius:0}.feed button:first-child{border-top:0}.feed span{flex:1;min-width:0}.feed em{font-style:normal;color:#77748c;font-size:1.3rem}
+.reached{text-align:center;border-color:#ffd16666;background:linear-gradient(160deg,#35290f,#17151f 65%)}.reached>i{display:block;font-style:normal;font-size:2.6rem;animation:float 4s ease-in-out infinite}
+.trophy{font-size:4rem;line-height:1.2;animation:float 4s ease-in-out infinite}.fx .pri{max-width:320px;margin-top:18px}.mywhy{color:#c5c0e8}
+.confetti{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;height:13px;border-radius:2px;animation:fall var(--t) cubic-bezier(.25,.6,.6,1) var(--d) both}@keyframes fall{to{translate:var(--x) 108vh;rotate:var(--r)}}
+.card .bhead{margin-bottom:10px;gap:10px}.stars{width:auto;flex:none;margin:0;min-height:44px;padding:6px 14px;border-radius:99px;background:var(--a3);font-size:.9rem;font-weight:800}
+.rewards .chal{margin-top:12px;padding:12px}.rewards .chal .mini{width:38px;min-height:38px;margin:0;padding:0;flex:none}
+.addr{margin-top:14px;border-top:1px solid #ffffff10;padding-top:12px}.addr summary{color:var(--a4);font-size:.92rem}.addr input{min-height:48px}
+.starbig{text-align:center;font-size:3rem;font-weight:800}
+
+.timechip{white-space:nowrap;flex:none}@media(max-width:360px){.head h1{font-size:1.6rem}.timechip{padding:6px 10px;font-size:.8rem}}
+.rewards .chal.done{flex-wrap:wrap}.rewards .chal.done>div{flex:1 0 60%}.rewards .chal .claim{order:3;width:100%}

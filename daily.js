@@ -36,7 +36,7 @@ function feed(){
   if(y&&hs.length){const n=hs.filter(x=>y.done[x.id]).length;if(n)out.push(['✅',`Gestern ${n} von ${hs.length} Gewohnheiten`,n===hs.length?'Alles geschafft. Stark.':'Heute geht noch mehr.','journal'])}
   const waves=S.sos.filter(e=>Date.now()-e.at<7*DAY).length;
   if(waves)out.push(['🌊',waves===1?'1 Welle überstanden':waves+' Wellen überstanden','In den letzten 7 Tagen','stats']);
-  const min=timeGoal(main())?savedMinutes():0;if(min>=60)out.push(['⌛',duration(min)+' gespart','Zeit, die jetzt dir gehört','home']);
+  const min=S.opt.saved&&timeGoal(main())?savedMinutes():0;if(min>=60)out.push(['⌛',duration(min)+' gespart','Zeit, die jetzt dir gehört','home']);
   out.push(['💬',LINES[dayNo(t)%LINES.length],'Gedanke des Tages','home']);
   return out.slice(0,4);
 }

@@ -94,39 +94,85 @@ document.addEventListener('input',e=>{if(!['date','custom'].includes(e.target.id
 const TABS=[['home','home','Startseite'],['journal','book','Journal'],['sos','bolt','Notfall'],['stats','chart','Verlauf'],['me','user','Ich']];
 const tabIndex=()=>TABS.findIndex(t=>t[0]===(tab==='settings'?'me':tab));
 function glide(x){$('#nav .glide').style.transform=`translateX(${x})`}
+let lastI=0;
 function drawNav(){
   const nav=$('#nav');
   if(!nav.firstChild)nav.innerHTML='<i class="glide"></i>'+TABS.map(([k,i,t])=>btn(k==='sos'?'sos':'go',icon(i)+t,k==='sos'?'mid':'',k)).join('');
   nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===TABS[tabIndex()][0];b.classList.toggle('on',on);b.toggleAttribute('aria-current',on)});
-  if(!nav.classList.contains('drag'))glide(tabIndex()*100+'%');
-}
-function goTab(k){
-  if(k===tab)return;
-  const from=tabIndex();tab=k;document.documentElement.dataset.dir=tabIndex()<from?'left':'right';render();
+  const i=tabIndex();if(i!==lastI){document.documentElement.dataset.dir=i<lastI?'left':'right';lastI=i}
+  if(!nav.classList.contains('drag'))glide(i*100+'%');
 }
 let drag=null,swallow=false;
 addEventListener('DOMContentLoaded',()=>{
   const nav=$('#nav');
-  const at=x=>{const r=nav.getBoundingClientRect(),w=(r.width-12)/5,p=Math.max(0,Math.min(4*w,x-r.left-6-w/2));return{px:p,i:Math.round(p/w)}};
-  nav.addEventListener('pointerdown',e=>{if(e.button)return;drag={id:e.pointerId,x:e.clientX,on:false,i:tabIndex()}});
+  /* Beim Wischen wandert nur die Markierung; die Seite wird erst beim Loslassen gewechselt, damit nichts ruckelt */
+  const paint=()=>{
+    if(!drag?.on)return;drag.raf=0;
+    const w=(drag.r.width-12)/5,p=Math.max(0,Math.min(4*w,drag.x-drag.r.left-6-w/2)),i=Math.round(p/w);
+    glide(p+'px');
+    if(i!==drag.i){drag.i=i;nav.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('hover',n===i));SFX.tab()}
+  };
+  nav.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;drag={id:e.pointerId,x0:e.clientX,x:e.clientX,on:false,i:tabIndex()}});
   nav.addEventListener('pointermove',e=>{
     if(!drag||e.pointerId!==drag.id)return;
-    if(!drag.on){if(Math.abs(e.clientX-drag.x)<8)return;drag.on=true;nav.setPointerCapture(e.pointerId);nav.classList.add('drag')}
-    const{px,i}=at(e.clientX);glide(px+'px');
-    if(i!==drag.i){drag.i=i;nav.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('hover',n===i));SFX.tab();if(TABS[i][0]!=='sos')goTab(TABS[i][0])}
+    drag.x=e.clientX;
+    if(!drag.on){if(Math.abs(e.clientX-drag.x0)<10)return;drag.on=true;drag.r=nav.getBoundingClientRect();nav.setPointerCapture(e.pointerId);nav.classList.add('drag')}
+    drag.raf||=requestAnimationFrame(paint);
   });
   const end=e=>{
     if(!drag||e.pointerId!==drag.id)return;
+    if(drag.on){cancelAnimationFrame(drag.raf);paint()}
     const d=drag;drag=null;if(!d.on)return;
-    swallow=true;setTimeout(()=>swallow=false,50);
+    swallow=true;setTimeout(()=>swallow=false,80);
     nav.classList.remove('drag');nav.querySelectorAll('button').forEach(b=>b.classList.remove('hover'));
-    if(e.type==='pointerup'&&TABS[d.i][0]==='sos'){SFX.calm();pause()}
-    drawNav();
+    const k=e.type==='pointerup'&&TABS[d.i][0];
+    if(k==='sos'){drawNav();SFX.calm();pause()}
+    else if(k&&d.i!==tabIndex()){tab=k;render()}
+    else drawNav();
   };
   nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);
   addEventListener('click',e=>{if(swallow&&e.target.closest('#nav')){e.stopPropagation();e.preventDefault()}},true);
 });
+/* Ziel erreicht */
+const FIRE=`<span class="fire" aria-hidden="true"><svg viewBox="0 0 48 60"><path class="f1" d="M24 2C27 14 44 22 44 38a20 20 0 0 1-40 0C4 28 11 22 14 16c1 6 3 9 6 10C18 16 20 8 24 2z"/><path class="f2" d="M25 20c2 9 11 13 11 24a12 12 0 0 1-24 0c0-6 4-10 6-13 1 4 2 5 4 6-1-7 0-12 3-17z"/><path class="f3" d="M24 37c2 5 6 7 6 12a6 6 0 0 1-12 0c0-4 4-7 6-12z"/></svg><b></b><b></b><b></b></span>`;
+function confetti(){
+  if(S.opt.calm)return;
+  const c=['#8b7bff','#5eead4','#ff7ac3','#ffd166','#ff7a59','#38bdf8'],box=document.createElement('div');box.className='confetti';
+  box.innerHTML=[...Array(110)].map((_,i)=>`<i style="left:${Math.random()*100}%;background:${c[i%6]};--d:${Math.random()*1.3}s;--t:${2.2+Math.random()*1.8}s;--x:${Math.random()*160-80}px;--r:${360+Math.random()*900}deg;width:${6+Math.random()*6}px"></i>`).join('');
+  document.body.append(box);setTimeout(()=>box.remove(),5600);
+}
+function goalMoment(h){
+  const w=whys();
+  fx(`<div class="rays" style="--c:#ffd166"></div><div class="trophy">🏆</div><small>Ziel erreicht</small><h1>Stark! ${dayN(h.target)}.</h1><p>Du bist schon so weit gekommen.</p>${w.length?`<p class="mywhy">Dafür machst du das:<br><b>${esc(w[0])}</b></p>`:''}${btn('goalsheet','Neues Ziel setzen','pri')}<em>Antippen zum Schließen</em>`,'win');
+  SFX.rank();confetti();
+}
+function checkGoal(){
+  if(locked||!$('#layer').hidden||document.hidden||!S.habits.length||document.querySelector('.fx'))return;
+  const h=main(),k=[h.id,Math.round(h.start/1000),h.target].join(':');
+  if(days(h)>=h.target&&!S.cheered[k]){S.cheered[k]=1;save();goalMoment(h)}
+}
+function goalSheet(){
+  const h=main(),d=days(h),list=[7,14,30,60,90,180,365,730].filter(n=>n>d).slice(0,4);
+  layer(`<div class="center"><div class="trophy">🚀</div><h1>Dein neues Ziel</h1><p class="muted">Du stehst bei ${dayN(d)}. Wie weit gehst du jetzt?</p></div><div class="goals">${list.map(n=>btn('newtarget',`<b>${n}</b><small>Tage · noch ${n-d}</small>`,'',n)).join('')}</div><div class="row add"><input id="owngoal" type="number" inputmode="numeric" min="${d+1}" max="3650" placeholder="Eigene Zahl" data-enter="owntarget">${btn('owntarget','✓','plus')}</div>`);
+}
+function setTarget(n){
+  const h=main();if(!(n>days(h)&&n<=3650))return toast(`Wähl mehr als ${dayN(days(h))}`);
+  h.target=n;h.mod=Date.now();save();layer('');render();confetti();SFX.win();toast(`Neues Ziel: ${dayN(n)}. Du schaffst das.`);
+}
+function timeSheet(){
+  const o=S.opt;
+  layer(`<div class="center"><div class="trophy">⌛</div><h1>${duration(savedMinutes())}</h1><p class="muted">Gesparte Zeit seit du angefangen hast.</p></div>${card('Minuten pro sauberem Tag',`<div class="chips">${[15,30,45,60,90].map(n=>btn('timeset',n+' Min','chip'+(o.perDay===n?' on':''),n)).join('')}</div>`)}${btn('close','Fertig','pri')}${btn('timeoff','Ausblenden','ghost')}`);
+}
+setInterval(checkGoal,900);
 Object.assign(A,{
+  shop,
+  shoptheme:v=>{A.theme(v);render();shop()},
+  goalsheet:goalSheet,
+  newtarget:v=>setTarget(+v),
+  owntarget:()=>setTarget(Math.floor(num($('#owngoal').value))),
+  timesheet:timeSheet,
+  timeset:v=>{S.opt.perDay=+v;touch();save();render();timeSheet()},
+  timeoff:()=>{S.opt.saved=false;touch();save();layer('');render();toast('Ausgeblendet. In den Einstellungen wieder einschaltbar.')},
   pick:v=>{readOb();draft.picks=[v];draft.own=''},
   since:v=>{readOb();draft.since=v},
   target:v=>{readOb();draft.target=+v;draft.custom=''},
@@ -148,4 +194,4 @@ Object.assign(A,{
   goalown:()=>{const n=Math.floor(num($('#newgoal').value));if(n<1||n>3650)return toast('Zahl zwischen 1 und 3650');A.goal(n)}
 });
 rerender.push('since','obwhyadd','obwhychip','obwhydel','obhard','obweight','qasave');
-Object.assign(SOUND,{obwhyadd:'save',obwhychip:'save',obwhydel:'remove',qasave:'save'});
+Object.assign(SOUND,{goalsheet:'open',shop:'open',timesheet:'open',newtarget:'',owntarget:'',obwhyadd:'save',obwhychip:'save',obwhydel:'remove',qasave:'save'});
