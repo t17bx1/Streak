@@ -91,9 +91,10 @@ function lineCard(){
   let pts=[];
   if(jRange==='days')pts=[...Array(14)].map((_,i)=>shift(dk(),i-13)).filter(k=>first&&k>=first).map(k=>{const[a,b]=counts(k);return[short(k),b?a/b*100:0]});
   else for(let w=7;w>=0;w--){const keys=[...Array(7)].map((_,i)=>shift(dk(),-w*7-6+i)).filter(k=>first&&k>=first);if(!keys.length)continue;let a=0,b=0;keys.forEach(k=>{const c=counts(k);a+=c[0];b+=c[1]});pts.push([short(keys[0]),b?a/b*100:0])}
-  const x=i=>pts.length<2?170:36+i*(290/(pts.length-1)),y=v=>130-v*1.15,line=pts.map((p,i)=>x(i)+','+y(p[1])).join(' ');
+  const x=i=>pts.length<2?170:36+i*(290/(pts.length-1)),y=v=>130-v*1.15,/* weiche Kurve: waagrechte Anfasser, schießt nie über 0 oder 100 % hinaus */
+    line=pts.map((p,i)=>{if(!i)return`M${x(0)},${y(p[1])}`;const h=(x(i)-x(i-1))/2;return`C${x(i-1)+h},${y(pts[i-1][1])} ${x(i)-h},${y(p[1])} ${x(i)},${y(p[1])}`}).join('');
   const grid=[0,50,100].map(v=>`<line x1="30" x2="332" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v)+4}">${v}%</text>`).join('');
-  return card('Dein Verlauf',`<div class="seg">${btn('jrange','Tage',jRange==='days'?'sel':'','days')}${btn('jrange','Wochen',jRange==='weeks'?'sel':'','weeks')}</div>${pts.length?`<svg class="line" viewBox="0 0 340 155" role="img" aria-label="Erledigt in Prozent: ${pts.map(p=>p[0]+' '+Math.round(p[1])+'%').join(', ')}">${grid}<polyline points="${line}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="4"/>`).join('')}<text x="${x(0)}" y="150" text-anchor="middle">${pts[0][0]}</text>${pts.length>1?`<text x="${x(pts.length-1)}" y="150" text-anchor="end">${pts.at(-1)[0]}</text>`:''}</svg><p class="muted">Anteil erledigter Gewohnheiten und Ziele.</p>`:'<p class="muted">Sobald du etwas abhakst, erscheint hier deine Linie.</p>'}`);
+  return card('Dein Verlauf',`<div class="seg">${btn('jrange','Tage',jRange==='days'?'sel':'','days')}${btn('jrange','Wochen',jRange==='weeks'?'sel':'','weeks')}</div>${pts.length?`<svg class="line" viewBox="0 0 340 155" role="img" aria-label="Erledigt in Prozent: ${pts.map(p=>p[0]+' '+Math.round(p[1])+'%').join(', ')}">${grid}<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs>${pts.length>1?`<path class="fill" d="${line}L${x(pts.length-1)},${y(0)}L${x(0)},${y(0)}Z"/><path class="curve" d="${line}"/>`:''}${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="4"/>`).join('')}<text x="${x(0)}" y="150" text-anchor="middle">${pts[0][0]}</text>${pts.length>1?`<text x="${x(pts.length-1)}" y="150" text-anchor="end">${pts.at(-1)[0]}</text>`:''}</svg><p class="muted">Anteil erledigter Gewohnheiten und Ziele.</p>`:'<p class="muted">Sobald du etwas abhakst, erscheint hier deine Linie.</p>'}`);
 }
 function weekPage(){
   const keys=[...Array(7)].map((_,i)=>shift(dk(),i-6)),ds=keys.map(k=>J().days[k]),hs=J().habits,first=firstDay();
@@ -119,6 +120,7 @@ jedit:()=>{jEdit=!jEdit;renaming=''},
 jren:v=>{renaming=v;setTimeout(()=>$('#ren')?.select())},
 jrenok:()=>{const h=J().habits.find(h=>h.id===renaming),n=val('ren');renaming='';if(h&&n&&n!==h.name){h.name=n;listChanged()}},
 jrange:v=>{jRange=v},
+openday:v=>{jDate=v;jTab='day';tab='journal';scrollTo(0,0)},
 jhabit:v=>{edit(jDate,d=>{if(d.done[v]){delete d.done[v];SFX.uncheck()}else{d.done[v]=1;SFX.check()}})},
 jgoal:v=>{edit(jDate,d=>{const g=d.goals.find(g=>g.id===v);g.done=!g.done;SFX[g.done?'check':'uncheck']()})},
 jaddh:()=>{const n=val('newh');if(n){J().habits.push({id:uid(),name:n});listChanged()}},

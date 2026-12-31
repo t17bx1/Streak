@@ -80,4 +80,6 @@ Object.assign(A,{
   wipeyes:wipeAll
 });
 rerender.push('rmode','rlimit');
-Object.assign(SOUND,{enter:'',mark:'',cycle:'tap',wipeyes:''});
+Object.assign(SOUND,{enter:'',mark:'',cycle:'select',wipeyes:''});
+/* Klänge je nach Art der Aktion */
+for(const[s,list]of Object.entries({select:'pick since target rlimit rmode emode elimit emood etag obhard obweight qahard qaweight emoji color opt timeset goal',switch:'toggle sound',flip:'month jday jtab jrange jopen',step:'next',stepback:'prev',sparkle:'shop theme shoptheme',open:'openday'}))for(const a of list.split(' '))SOUND[a]=s;

@@ -74,7 +74,7 @@ nav button{min-width:0;flex:1}
 .help{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.help button{margin:0;min-height:96px;font-size:.92rem}.help em{display:block;font-style:normal;font-size:1.8rem;margin-bottom:4px}
 .bigicon{font-size:5rem}
 nav button.mid{color:#ff8a8a}
-.line{width:100%;margin-top:12px;overflow:visible}.line line{stroke:#ffffff14}.line text{fill:#9e9bb4;font-size:10px}.line polyline{fill:none;stroke:var(--a4);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--a))}.line circle{fill:#2dd4bf}
+.line{width:100%;margin-top:12px;overflow:visible}.line line{stroke:#ffffff14}.line text{fill:#9e9bb4;font-size:10px}.line .fill{fill:url(#lg)}.line .s0{stop-color:var(--a);stop-opacity:.4}.line .s1{stop-color:var(--a);stop-opacity:0}.line .curve{fill:none;stroke:var(--a4);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--a))}.line circle{fill:#2dd4bf}
 button{touch-action:manipulation}
 .lock{min-height:calc(100vh - 140px);min-height:calc(100dvh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .lock h1{font-size:1.35rem;font-weight:500}
@@ -215,3 +215,14 @@ nav.drag .glide{transition:scale .25s;scale:1.08 1.12;box-shadow:0 0 22px color-
 .tick{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:16px;background:#221f2e;font-weight:650;cursor:pointer}.tick input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:#e5484d}
 .danger{background:#c93a4b;border:0}.danger:disabled{opacity:.35}
 .opt small{font-weight:400}.check .eyebrow{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--a4)}
+
+.week button{width:auto;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:14px;color:inherit;font-size:inherit;font-weight:400}
+.flame b{display:flex;align-items:center;justify-content:center;gap:10px}.flame b .fire{margin:0}
+/* Flammen wiegen sich langsam; auch bei „Bewegung reduzieren“, aus nur über „Weniger Animationen“ */
+body:not(.calm) .fire svg{transform-origin:50% 100%;animation:sway 3.6s ease-in-out infinite!important}
+body:not(.calm) .fire .f1{animation:flick 2.6s ease-in-out infinite!important}
+body:not(.calm) .fire .f2{animation:flick 1.9s ease-in-out -.6s infinite reverse!important}
+body:not(.calm) .fire .f3{animation:flick 1.4s ease-in-out infinite!important}
+body:not(.calm) .fire b{animation:ember 2.8s ease-out infinite!important}
+body:not(.calm) .fire b:nth-of-type(2){animation-delay:.9s!important}body:not(.calm) .fire b:nth-of-type(3){animation-delay:1.8s!important}
+@keyframes sway{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.07)}}

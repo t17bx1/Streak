@@ -79,30 +79,44 @@ function noise(f,dur,vol,delay=0,to=0,q=1.4){
   try{const n=Math.ceil(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(to?Math.sin(Math.PI*i/n):Math.pow(1-i/n,4));
     const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+.02+delay;s.buffer=buf;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.value=vol;s.connect(b);b.connect(g);g.connect(ac.destination);s.start(t)}catch(e){}
 }
-/* Weich und eher tief, damit es auf Dauer nicht nervt */
+/* Jede Aktion hat ihren eigenen Klang: Holz, Glocke, Blubb, Wisch. Weich und nicht zu hoch. */
+const pickOne=l=>l[Math.random()*l.length|0];
+const mallet=(f,delay=0,vol=.05,dur=.22)=>{tone(f,dur,vol,delay);tone(f*3.93,dur*.22,vol*.22,delay)};
+const bell=(f,delay=0,vol=.035,dur=.9)=>{tone(f,dur,vol,delay);tone(f*2.76,dur*.45,vol*.28,delay);tone(f*5.4,dur*.18,vol*.1,delay)};
+const blob=(f,to,delay=0,vol=.05,dur=.11)=>tone(f,dur,vol,delay,to);
+const tri=(f,delay=0,vol=.04,dur=.3,to=0)=>tone(f,dur,vol,delay,to,'triangle');
+const PENTA=[392,440,523,587,659,784];
+let combo=0,comboAt=0;
 const SFX={
-  tap:()=>noise(900,.03,.16),
-  tab:()=>noise(750,.035,.16),
+  tap:()=>tri(pickOne([330,370,415]),0,.028,.06,220),
+  tab:()=>blob(300,520,0,.045,.09),
+  select:()=>mallet(pickOne([392,440,523]),0,.04,.16),
+  switch:()=>{noise(1100,.025,.2);tri(523,.05,.03,.07)},
+  flip:()=>noise(1500,.09,.2,0,700,.7),
+  step:()=>{mallet(440,0,.035,.14);mallet(587,.07,.04,.18)},
+  stepback:()=>{mallet(523,0,.035,.14);mallet(392,.07,.035,.18)},
   key:()=>{noise(1400,.028,.45);tone(190,.04,.02)},
-  erase:()=>noise(800,.04,.3),
-  unlock:()=>notes([392,523],.09,.22,.035),
-  wrong:()=>notes([165,147],.12,.14,.07),
-  check:()=>{noise(700,.03,.2);tone(330,.11,.04,.01,392)},
-  uncheck:()=>noise(500,.04,.18),
-  grab:()=>noise(600,.035,.2),
-  drop:()=>noise(420,.05,.25),
-  remove:()=>tone(240,.14,.035,0,150),
-  open:()=>noise(500,.12,.14,0,900,.9),
-  close:()=>noise(800,.1,.12,0,400,.9),
-  save:()=>notes([392,494],.08,.18,.03),
-  calm:()=>{tone(196,1.1,.045);tone(294,1.1,.025,.1)},
-  dice:()=>[0,.05,.11,.19].forEach((t,i)=>noise(800+i*90,.028,.2,t)),
-  win:()=>notes([262,330,392],.1,.35,.04),
-  rank:()=>notes([262,330,392,523],.13,.5,.045,'triangle'),
-  night:()=>notes([392,330,262],.18,.6,.035),
-  again:()=>notes([220,277,330],.14,.5,.035),
-  fling:()=>{noise(250,1.3,.5,.1,1400,.8);noise(900,.9,.25,.7,300,.8)},
-  kin:()=>tone(260+Math.random()*120,.12,.04,0,420)
+  erase:()=>blob(420,260,0,.035,.07),
+  unlock:()=>{mallet(392,0);mallet(494,.08);mallet(659,.16,.05,.4);noise(2600,.35,.05,.18,4200,3)},
+  wrong:()=>{tri(175,0,.08,.13,150);tri(147,.15,.08,.2,120);noise(220,.08,.25)},
+  /* mehrere Haken hintereinander klettern die Tonleiter hoch */
+  check:()=>{const now=Date.now();combo=now-comboAt<6000?Math.min(combo+1,PENTA.length-1):0;comboAt=now;noise(800,.025,.16);mallet(PENTA[combo],.01,.06,.28)},
+  uncheck:()=>blob(440,230,0,.04,.13),
+  grab:()=>blob(220,440,0,.05,.08),
+  drop:()=>{blob(300,120,0,.07,.14);noise(350,.04,.25)},
+  remove:()=>{noise(1800,.18,.22,0,300,.8);tri(260,.02,.035,.2,90)},
+  open:()=>{noise(450,.14,.13,0,1300,.9);blob(330,494,.05,.025,.12)},
+  close:()=>{noise(1200,.11,.11,0,350,.9);blob(440,294,.02,.022,.1)},
+  save:()=>{bell(523,0,.03,.4);bell(784,.09,.026,.55)},
+  sparkle:()=>[880,1047,1319,1175].forEach((f,i)=>tone(f,.16,.018,i*.055)),
+  calm:()=>{bell(196,0,.05,2.4);tone(294,1.8,.018,.15);tone(197.5,2.2,.02,.05)},
+  dice:()=>{[0,.05,.11,.18,.27].forEach(t=>noise(600+Math.random()*900,.025,.25,t,0,3));mallet(pickOne(PENTA),.38,.045)},
+  win:()=>pickOne([[392,494,587,784],[440,554,659,880],[349,440,523,698]]).forEach((f,i)=>mallet(f,i*.085,.05,.35)),
+  rank:()=>{[262,330,392].forEach((f,i)=>tri(f,i*.12,.04,.2));[523,659,784].forEach(f=>tri(f,.38,.028,.9));bell(1047,.38,.022,1.2);noise(3000,.7,.05,.4,5200,2.5)},
+  night:()=>[659,523,440,330].forEach((f,i)=>bell(f,i*.24,.025,.9)),
+  again:()=>{tri(220,0,.035,.5);tri(277,.16,.035,.5);tri(330,.32,.04,.8);bell(440,.48,.018,.9)},
+  fling:()=>{noise(250,1.3,.5,.1,1400,.8);noise(900,.9,.25,.7,300,.8);tone(900,.9,.03,.35,180)},
+  kin:()=>{const f=240+Math.random()*180;blob(f,f*1.6,0,.04,.09);blob(f*1.3,f*(Math.random()<.5?.9:2),.11,.035,.12)}
 };
 const win=()=>SFX.win();
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
@@ -164,7 +178,7 @@ let tab='home',month=new Date(),locked=!!S.pin;
 const views={
 home(){
   const t=dk(),c=S.checkins[t];
-  const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<span class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></span>`}).join('');
+  const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<button data-a="openday" data-v="${k}" aria-label="${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})} im Journal öffnen" class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></button>`}).join('');
   return `<div class="bhead head"><h1>Startseite</h1>${S.opt.saved&&timeGoal(main())?`<button class="timechip" data-a="timesheet" aria-label="Gesparte Zeit: ${duration(savedMinutes())}, ändern">⌛ <b>${duration(savedMinutes())}</b></button>`:''}</div><div class="week">${week}</div>
   ${main()?hero(main()):card('',btn('add','Timer starten','pri'))}
   ${reviewDue()?`<button class="due" data-a="week"><span>📅</span><div><b>Dein Wochenrückblick ist da</b><small>2 Minuten, dann ein Vorsatz</small></div></button>`:''}
@@ -190,7 +204,7 @@ stats(){
   ${rewardsCard()}
   ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2>${starBtn(pts)}</div><p class="muted">Jeden Montag neu. Hol dir die Punkte bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name}</b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts}`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${goal?`Noch ${goal[2]-pts} Punkte bis zum Farbthema „${goal[1]}“.`:'Alle Farbthemen freigeschaltet.'}</p>${btn('shop','Was kann ich mit ⭐ machen?','ghost')}`)}
   ${patterns()}
-  <div class="flame"><span>Beste Serie</span><b><i>🔥</i>${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
+  <div class="flame"><span>Beste Serie</span><b>${FIRE}${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
   ${card('Versuchung, letzte 7 Tage',`${cs.some(([k])=>k>=dk(Date.now()-6*DAY))?`<div class="chart">${bars}</div>`:'<p class="muted">Sobald du deinen Tag abschließt, erscheint hier der Verlauf.</p>'}${top&&top[1]>=3?`<p class="muted">In deinen Einträgen kam „${esc(top[0])}“ öfter vor.</p>`:''}`)}
   ${card('',`<div class="datebar">${btn('month','‹','mini',-1)}<b>${month.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b>${btn('month','›','mini',1)}</div><div class="cal">${cal}</div><p class="muted">✓ Versprechen · • Check-in · ↺ Rückschlag</p>`)}`;
 },
@@ -394,7 +408,7 @@ import:()=>{const t=prompt(cfg?'Sicherung einfügen. Mit Sync wird sie mit deine
 
 sound:()=>{S.sound=!S.sound;save();SFX.tap()}};
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}
-const rerender=['go','toggle','opt','theme','savename','claim','pick','target','prev','next','pledge','savehabit','del','logback','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
+const rerender=['openday','go','toggle','opt','theme','savename','claim','pick','target','prev','next','pledge','savehabit','del','logback','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
 const SOUND={claim:'',savename:'save',whyadd:'save',whychip:'save',whydel:'remove',go:'tab',jtab:'tab',jrange:'tab',keydel:'erase',sos:'calm',random:'dice',close:'close',open:'open',jevening:'open',evening:'open',whyedit:'open',routine:'open',addplan:'save',savehabit:'save',jrenok:'save',jaddh:'save',jaddg:'save',jaddt:'save',delplan:'remove',delsite:'remove',jdelh:'remove',jdelg:'remove',jdelt:'remove',jhabit:'',jgoal:'',pledge:'',efinish:'',logback:'',result:''};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=a in SOUND?SOUND[a]:'tap';if(a==='key')SFX.key();else if(s)SFX[s]();A[a](b.dataset.v);if(rerender.includes(a))render()});
 document.addEventListener('input',e=>{if(e.target.id==='urge')$('#uv').textContent=e.target.value});
