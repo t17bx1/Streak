@@ -227,7 +227,7 @@ settings(){
   ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
   ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
   ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
-  ${fold(icon('lock')+'Daten',`<p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
+  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 20</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
 }};
 
 function live(){document.querySelectorAll('[data-units]').forEach(e=>{const h=find(e.dataset.units);if(!h)return;const x=Math.floor(age(h)/1000);[x/3600%24,x/60%60,x%60].forEach((v,i)=>e.children[i].firstChild.textContent=String(v|0).padStart(2,'0'))});

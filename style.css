@@ -226,3 +226,8 @@ body:not(.calm) .fire .f3{animation:flick 1.4s ease-in-out infinite!important}
 body:not(.calm) .fire b{animation:ember 2.8s ease-out infinite!important}
 body:not(.calm) .fire b:nth-of-type(2){animation-delay:.9s!important}body:not(.calm) .fire b:nth-of-type(3){animation-delay:1.8s!important}
 @keyframes sway{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.07)}}
+
+/* Große Flamme im Kreis: deutlich sichtbar lodern (auf normalen HTML-Elementen, das läuft auch in Safari zuverlässig) */
+.hero-timer .fire{width:48px;height:58px;transform-origin:50% 100%}
+body:not(.calm) .hero-timer .fire{animation:blaze 2.4s ease-in-out infinite!important}
+@keyframes blaze{0%,100%{transform:rotate(-6deg) scale(1,1)}20%{transform:rotate(2deg) scale(.93,1.12)}45%{transform:rotate(7deg) scale(1.08,.94)}70%{transform:rotate(-2deg) scale(.96,1.09)}}
