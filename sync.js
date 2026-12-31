@@ -53,7 +53,7 @@ function merge(local,remote,first){
   const list=(first&&rj.habits.length)||(!first&&rj.mod>=lj.mod)?rj:lj;
   const reviews={...local.reviews};
   for(const[k,r]of Object.entries(remote.reviews))if(!reviews[k]||r.at>=reviews[k].at)reviews[k]=r;
-  return clean({...local,reviews,journal:{days,habits:list.habits,mod:list.mod},habits:[...map.values()].filter(h=>!gone.includes(h.id)),gone,checkins,
+  return clean({...local,reviews,seen:Math.max(local.seen,remote.seen),rewards:set.rewards,spent:{...local.spent,...remote.spent},journal:{days,habits:list.habits,mod:list.mod},habits:[...map.values()].filter(h=>!gone.includes(h.id)),gone,checkins,
     pledges:{...local.pledges,...remote.pledges},
     sos:[...new Map([...local.sos,...remote.sos].map(e=>[e.at,e])).values()].sort((a,b)=>a.at-b.at),
     mod:set.mod,opt:set.opt,claimed:{...local.claimed,...remote.claimed},motivation:set.motivation||(first?other.motivation:''),name:set.name||other.name,plans:set.plans,sites:set.sites,marks:set.marks});

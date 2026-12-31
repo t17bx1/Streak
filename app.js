@@ -5,7 +5,7 @@ const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
 const OPT={lock:0,perDay:30,theme:'violet',feed:true,task:true,secs:true,calm:false};
-const fresh=()=>({claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
+const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const habit=h=>({id:/^\w+$/.test(h.id)?h.id:uid(),name:String(h.name||'Mein Ziel'),icon:String(h.icon||'🎯').slice(0,4),color:num(h.color)%COLORS.length,start:num(h.start,Date.now()),target:Math.max(1,num(h.target,30)),mod:num(h.mod),history:(h.history||[]).map(e=>({at:num(e.at),ms:num(e.ms),what:String(e.what||e.note||''),when:String(e.when||''),where:String(e.where||''),before:String(e.before||'')}))});
@@ -23,6 +23,8 @@ function clean(d){
   for(const c of Object.values(s.checkins)){c.mood=num(c.mood,-1);c.urge=num(c.urge);c.at=num(c.at)}
   s.opt={...OPT,...s.opt};s.opt.lock=num(s.opt.lock);s.opt.perDay=num(s.opt.perDay,30);
   s.reviews=Object.fromEntries(Object.entries(s.reviews||{}).map(([k,v])=>[k,{goal:String(v.goal||''),at:num(v.at)}]));
+  s.seen=num(s.seen);s.rewards=(s.rewards||[]).map(r=>({id:/^\w+$/.test(r.id)?r.id:uid(),name:String(r.name||'Belohnung'),cost:Math.max(10,num(r.cost,100))}));
+  s.spent=Object.fromEntries(Object.entries(s.spent||{}).map(([k,v])=>[k,num(v)]));
   s.claimed=Object.fromEntries(Object.entries(s.claimed||{}).map(([k,v])=>[k,num(v)]));
   return s;
 }
@@ -65,27 +67,36 @@ function tone(f,dur=.07,vol=.06,delay=0,to=0,type='sine'){
 /* iOS lässt den Ton nach einem App-Wechsel oft stumm: dann komplett neu starten */
 function resetAudio(){try{ac?.close().catch(()=>{});ac=null;if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){ac=null}}
 const notes=(list,gap,dur,vol,type)=>list.forEach((f,i)=>tone(f,dur,vol,i*gap,0,type));
-/* Jede Aktion klingt ein bisschen anders */
+/* Kurzes Rauschen durch einen Filter: trockener Klick oder weicher Wisch */
+function noise(f,dur,vol,delay=0,to=0,q=1.4){
+  if(!S.sound)return;tone(f,.001,0);
+  try{const n=Math.ceil(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(to?Math.sin(Math.PI*i/n):Math.pow(1-i/n,4));
+    const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+.02+delay;s.buffer=buf;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.value=vol;s.connect(b);b.connect(g);g.connect(ac.destination);s.start(t)}catch(e){}
+}
+/* Weich und eher tief, damit es auf Dauer nicht nervt */
 const SFX={
-  tap:()=>tone(700,.05,.035,0,500),
-  tab:()=>tone(950,.06,.03,0,1300,'triangle'),
-  key:n=>{tone(420+n*45,.11,.07,0,(420+n*45)*2.1);tone((420+n*45)*3,.05,.015,.07)},
-  erase:()=>tone(700,.12,.05,0,260),
-  unlock:()=>notes([660,880,1320,1760],.06,.3,.05,'triangle'),
-  wrong:()=>notes([190,150],.13,.14,.08,'square'),
-  check:()=>{tone(520,.09,.07,0,1040);tone(1568,.22,.04,.07)},
-  uncheck:()=>tone(520,.11,.05,0,300),
-  grab:()=>tone(260,.09,.06,0,390,'triangle'),
-  drop:()=>tone(560,.1,.06,0,280,'triangle'),
-  remove:()=>tone(420,.2,.06,0,110,'triangle'),
-  open:()=>tone(380,.14,.04,0,760),
-  close:()=>tone(620,.1,.035,0,330),
-  save:()=>notes([784,1175],.08,.18,.05),
-  calm:()=>{tone(220,1.1,.07);tone(330,1.1,.045,.08);tone(440,.9,.02,.16)},
-  dice:()=>notes([880,620,990,700,1240],.045,.05,.045,'triangle'),
-  win:()=>notes([523,659,784,1047],.09,.28,.07),
-  night:()=>notes([1047,784,659,523],.16,.6,.055),
-  again:()=>notes([330,415,494],.14,.55,.05)
+  tap:()=>noise(900,.03,.16),
+  tab:()=>noise(750,.035,.16),
+  key:()=>{noise(1400,.028,.45);tone(190,.04,.02)},
+  erase:()=>noise(800,.04,.3),
+  unlock:()=>notes([392,523],.09,.22,.035),
+  wrong:()=>notes([165,147],.12,.14,.07),
+  check:()=>{noise(700,.03,.2);tone(330,.11,.04,.01,392)},
+  uncheck:()=>noise(500,.04,.18),
+  grab:()=>noise(600,.035,.2),
+  drop:()=>noise(420,.05,.25),
+  remove:()=>tone(240,.14,.035,0,150),
+  open:()=>noise(500,.12,.14,0,900,.9),
+  close:()=>noise(800,.1,.12,0,400,.9),
+  save:()=>notes([392,494],.08,.18,.03),
+  calm:()=>{tone(196,1.1,.045);tone(294,1.1,.025,.1)},
+  dice:()=>[0,.05,.11,.19].forEach((t,i)=>noise(800+i*90,.028,.2,t)),
+  win:()=>notes([262,330,392],.1,.35,.04),
+  rank:()=>notes([262,330,392,523],.13,.5,.045,'triangle'),
+  night:()=>notes([392,330,262],.18,.6,.035),
+  again:()=>notes([220,277,330],.14,.5,.035),
+  fling:()=>{noise(250,1.3,.5,.1,1400,.8);noise(900,.9,.25,.7,300,.8)},
+  kin:()=>tone(260+Math.random()*120,.12,.04,0,420)
 };
 const win=()=>SFX.win();
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
@@ -99,13 +110,6 @@ const fold=(h,body)=>`<details class="card"><summary>${h}</summary>${body}</deta
 const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 function ring(h,size){const R=52,p=Math.min(1,age(h)/DAY/(next(h)||h.target));return `<svg class="ring" viewBox="0 0 120 120" style="width:${size}px;--c:${COLORS[h.color]}"><circle cx="60" cy="60" r="${R}"/><circle class="p" cx="60" cy="60" r="${R}" stroke-dasharray="${2*Math.PI*R}" stroke-dashoffset="${2*Math.PI*R*(1-Math.max(.02,p))}"/><text x="60" y="66">${h.icon}</text></svg>`}
 /* Baum wächst mit der Serie */
-function tree(d,color){
-  const depth=d<1?1:d<3?2:d<7?3:d<30?4:d<90?5:6;let lines='',leaves='';
-  (function grow(x,y,a,len,n){const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;lines+=`<path d="M${x} ${y}L${x2} ${y2}" stroke-width="${n*1.3}"/>`;
-    if(n<=1){leaves+=`<circle cx="${x2}" cy="${y2}" r="${depth<3?7:5}"/>`;return}grow(x2,y2,a-.48,len*.76,n-1);grow(x2,y2,a+.48,len*.76,n-1)})(100,180,-Math.PI/2,30+depth*4,depth);
-  return `<svg class="tree" viewBox="0 0 200 190" role="img" aria-label="Dein Baum, Stufe ${depth} von 6"><g stroke="#8d86a8" stroke-linecap="round" fill="none">${lines}</g><g fill="${color}" opacity=".85">${leaves}</g></svg>`;
-}
-
 /* Einrichtung */
 let step=0,draft={picks:[],own:'',date:dk(),target:30,why:S.motivation};
 function syncForm(){
@@ -189,7 +193,8 @@ stats(){
   ${btn('week','📅 Wochenrückblick','glass')}
   ${card('',`<div class="bhead"><h2>Deine Ränge</h2><span>${got} / ${RANKS.length}</span></div>
   <div class="rank">${emblem(cur||RANKS[0],!!cur,'big')}<div><small>Dein Rang</small><b>${cur?cur[1]:'Noch keiner'}</b>${up?`<div class="bar"><i style="width:${top1/up[0]*100}%"></i></div><small>Noch ${up[0]-top1} ${up[0]-top1===1?'Tag':'Tage'} bis ${up[1]}</small>`:'<small>Alles erreicht</small>'}</div></div>
-  <div class="ranks">${RANKS.map(r=>`<div class="${r[0]<=top1?'got':''}">${emblem(r,r[0]<=top1)}<b>${r[1].replace('Selbstbeherrscht','Selbst\u00adbeherrscht').replace('Unerschütterlich','Uner\u00adschütterlich')}</b><small>${r[0]} ${r[0]===1?'Tag':'Tage'}</small></div>`).join('')}</div>`,'trophies')}
+  <div class="ranks">${RANKS.map(r=>`<div class="${r[0]<=top1?'got':''}"${r[0]<=top1?` data-a="showrank" data-v="${r[0]}" role="button" tabindex="0"`:''}>${emblem(r,r[0]<=top1)}<b>${r[1].replace('Selbstbeherrscht','Selbst\u00adbeherrscht').replace('Unerschütterlich','Uner\u00adschütterlich')}</b><small>${r[0]} ${r[0]===1?'Tag':'Tage'}</small></div>`).join('')}</div>`,'trophies')}
+  ${rewardsCard()}
   ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2><span>⭐ ${pts}</span></div><p class="muted">Jeden Montag neu. Hol dir die Punkte bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name}</b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts}`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${goal?`Noch ${goal[2]-pts} Punkte bis zum Farbthema „${goal[1]}“.`:'Alle Farbthemen freigeschaltet.'}</p>${btn('go','Belohnungen ansehen','ghost','settings')}`)}
   ${patterns()}
   <div class="flame"><span>Beste Serie</span><b><i>🔥</i>${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
@@ -249,7 +254,8 @@ document.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(
 function layer(html){clearInterval(timer);const l=$('#layer');const was=l.hidden;l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');$('#app').inert=$('#nav').inert=!!html;l.hidden=!html;l.innerHTML=html?`<div>${btn('close','✕','x')}${html}</div>`:'';if(was)l.scrollTop=0;document.body.style.overflow=html?'hidden':'';live()}
 function detail(id){
   const h=find(id);if(!h)return;opened=id;const n=next(h),avg=h.history.length?Math.floor(h.history.reduce((a,e)=>a+e.ms,0)/h.history.length/DAY):days(h);
-  layer(`<h1>${esc(h.name)}</h1><div class="center">${tree(days(h),COLORS[h.color])}<strong class="clock" data-live="${h.id}"></strong><p class="muted">Dein Baum wächst mit jeder Stufe deiner Serie.</p></div>
+  layer(`<h1>${esc(h.name)}</h1><div class="center"><strong class="clock" data-live="${h.id}"></strong></div>
+  ${family(h)}
   ${stats([[best(h),'Bestwert'],[avg,'Schnitt'],[h.history.length,'Neustarts']])}
   ${card('Meilensteine',`<div class="path">${[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).map(m=>`<div class="${days(h)>=m?'got':m===n?'cur':''}"><i>${days(h)>=m?'✓':''}</i>Tag ${m}${RANKS.find(r=>r[0]===m)?' · '+RANKS.find(r=>r[0]===m)[1]:''}${m===h.target?' · dein Ziel':''}</div>`).join('')}</div><input id="mark" type="number" inputmode="numeric" min="1" placeholder="Eigener Meilenstein (Tage)">${btn('addmark','Hinzufügen')}`)}
   ${card('Rückschläge',h.history.slice(-5).reverse().map(e=>`<div class="item"><span>${new Date(e.at).toLocaleDateString('de-DE')} · nach ${Math.floor(e.ms/DAY)} ${Math.floor(e.ms/DAY)===1?'Tag':'Tagen'}${[e.when,e.where,e.before,e.what].some(Boolean)?'<br><small class="muted">'+esc([e.when,e.where,e.before,e.what].filter(Boolean).join(' · '))+'</small>':''}</span></div>`).join('')||'<p class="muted">Keine eingetragen.</p>')}
@@ -402,13 +408,13 @@ sound:()=>{S.sound=!S.sound;save();SFX.tap()}};
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}
 const rerender=['go','toggle','opt','theme','savename','claim','pick','target','prev','next','pledge','savehabit','del','logback','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
 const SOUND={claim:'',savename:'save',whyadd:'save',whychip:'save',whydel:'remove',go:'tab',jtab:'tab',jrange:'tab',keydel:'erase',sos:'calm',random:'dice',close:'close',open:'open',jevening:'open',evening:'open',whyedit:'open',routine:'open',addplan:'save',savehabit:'save',jrenok:'save',jaddh:'save',jaddg:'save',jaddt:'save',delplan:'remove',delsite:'remove',jdelh:'remove',jdelg:'remove',jdelt:'remove',jhabit:'',jgoal:'',pledge:'',efinish:'',logback:'',result:''};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=a in SOUND?SOUND[a]:'tap';if(a==='key')SFX.key(+b.dataset.v);else if(s)SFX[s]();A[a](b.dataset.v);if(rerender.includes(a))render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=a in SOUND?SOUND[a]:'tap';if(a==='key')SFX.key();else if(s)SFX[s]();A[a](b.dataset.v);if(rerender.includes(a))render()});
 document.addEventListener('input',e=>{if(e.target.id==='urge')$('#uv').textContent=e.target.value});
 /* Neuer Tag und erneutes Sperren nach einer Minute im Hintergrund */
 let today=dk(),hiddenAt=0;
 function newDay(){if(dk()===today)return;if(jDate===today)jDate=dk();today=dk();month=new Date();if($('#layer').hidden)render()}
 setInterval(newDay,15000);
-function lockNow(){if(!S.pin||locked)return;locked=true;layer('');render()}
+function lockNow(){if(!S.pin||locked)return;locked=true;document.querySelector('.fx')?.remove();layer('');render()}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();resetAudio();if(!S.opt.lock)lockNow();return}
   newDay();

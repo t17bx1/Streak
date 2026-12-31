@@ -53,7 +53,7 @@ function drawWeek(){
 function intention(){const t=monday(dk()),r=S.reviews[t]||S.reviews[shift(t,-7)];return r?.goal||''}
 
 Object.assign(A,{
-logback:()=>{const h=find(opened),at=Date.now();h.history.push({at,ms:age(h),what:$('#what').value.trim(),when:nowSlot()});h.start=h.mod=at;save();SFX.again();rc={id:h.id,at};drawReflect();$('#layer').scrollTop=0},
+logback:()=>{const h=find(opened),at=Date.now();blowAway(familySeed(h),days(h));h.history.push({at,ms:age(h),what:$('#what').value.trim(),when:nowSlot()});h.start=h.mod=at;save();SFX.again();rc={id:h.id,at};drawReflect();$('#layer').scrollTop=0},
 rcpick:v=>{const[k,x]=v.split('|'),e=rcEntry();e[k]=e[k]===x?'':x;rc.plan='';find(rc.id).mod=Date.now();save();const y=$('#layer').scrollTop;drawReflect();$('#layer').scrollTop=y},
 rcplan:v=>{const e=rcEntry(),t=RQ.map(([k])=>e[k]).filter(Boolean).join(' · ');
   S.plans=S.plans.filter(p=>!(p.t===t&&p.plan===rc.plan));if(!S.plans.some(p=>p.t===t&&p.plan===v))S.plans.push({t,plan:v});rc.plan=v;touch();save();const y=$('#layer').scrollTop;drawReflect();$('#layer').scrollTop=y},

@@ -23,7 +23,7 @@ function day(k){
 }
 function edit(k,fn){const d=day(k),before=structuredClone(d);fn(d);stamp(before,d);if(k===dk())d.carried=true;d.mod=Date.now();J().days[k]=d;save()}
 const listChanged=()=>{J().mod=Date.now();save()};
-const check=(done,a,v,title,sub='',extra='')=>`<div class="task${done?' done':''}"><button class="box" data-a="${a}" data-v="${esc(v)}" role="checkbox" aria-checked="${done}" aria-label="${esc(title)}">${done?'✓':''}</button><span>${esc(title)}${sub?`<small>${sub}</small>`:''}</span>${extra}</div>`;
+const check=(done,a,v,title,sub='',extra='')=>`<div class="task${done?' done':''}"><button class="box" data-a="${a}" data-v="${esc(v)}" role="checkbox" aria-checked="${!!done}" aria-label="${esc(title)}">${done?'✓':''}</button><span>${esc(title)}${sub?`<small>${sub}</small>`:''}</span>${extra}</div>`;
 const adder=(id,a,ph)=>`<div class="row add"><input id="${id}" placeholder="${ph}" data-enter="${a}">${btn(a,'+','plus')}</div>`;
 const area=(f,label,ph,val,rows=3)=>`<textarea rows="${rows}" data-j="${f}" aria-label="${label}" placeholder="${ph}">${esc(val)}</textarea>`;
 
