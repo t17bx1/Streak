@@ -36,6 +36,6 @@ function introOnce(){
   SFX.intro();return true;
 }
 /* Willkommen noch einmal ansehen und anhören (Einstellungen) */
-const replay=()=>{layer(`<div class="center"><h1>Werde klar.</h1></div>${showcase()}${btn('close','Schließen','ghost')}`);SFX.intro()};
+const replay=()=>{layer(`<div class="center"><h1>Werde jeden Tag besser.</h1></div>${showcase()}${btn('close','Schließen','ghost')}`);SFX.intro()};
 Object.assign(A,{buy,replay});
 Object.assign(SOUND,{buy:'',replay:''});

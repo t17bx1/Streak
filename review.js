@@ -1,6 +1,6 @@
 /* Aus Rückschlägen lernen und Wochenrückblick */
 const RQ=[['when','Wann war es?',['Morgens','Tagsüber','Abends','Spät nachts']],['where','Wo warst du?',['Im Bett','Im Zimmer','Im Bad','Unterwegs','Woanders']],['before','Was war davor?',TRIG]];
-const ACTIONS=['Handy in ein anderes Zimmer legen','Sofort aufstehen und den Raum verlassen','20 Liegestütze machen','Das Sofort-Programm starten','Einen Kumpel anrufen','Kalt duschen'];
+const ACTIONS=['Handy in ein anderes Zimmer legen','Sofort aufstehen und den Raum verlassen','20 Liegestütze machen','Das Sofort-Programm starten','Jemanden anrufen','Kalt duschen'];
 let rc={};
 const nowSlot=()=>{const h=new Date().getHours();return h<5||h>=22?'Spät nachts':h<11?'Morgens':h<18?'Tagsüber':'Abends'};
 const rcEntry=()=>find(rc.id)?.history.find(e=>e.at===rc.at);

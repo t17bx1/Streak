@@ -1,7 +1,7 @@
 /* Einrichtung, Zielplanung, Fragen, Übertragen und untere Leiste */
 const GOALS=['Weniger Social Media','Pornografie vermeiden','Masturbation reduzieren','Ohne Süßes','Früher schlafen'];
 const timeGoal=h=>!!h&&/porn|masturb|social|handy|tiktok|insta|youtube|snap|gam(e|ing)|zock|serien|netflix/i.test(h.name);
-const HARD=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen','Nach der Schule','Am Wochenende'];
+const HARD=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen','Nach Schule oder Arbeit','Am Wochenende'];
 const WEIGHT=['Geht so','Wichtig','Sehr wichtig'];
 const dayN=n=>n===1?'1 Tag':n+' Tage';
 const nice=ts=>new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
@@ -22,10 +22,10 @@ function onboarding(){
   if(draft.link)return `<div class="ob"><h1>Deine Daten holen</h1><div class="obbody">${card('Aus einer Datei',`<p class="muted">Am alten Gerät: Einstellungen → Gerät wechseln → Datei senden.</p>${fileInput()}`)}${fold('Mit GitHub-Schlüssel synchronisieren',syncForm())}</div>${btn('linkview','Zurück','ghost')}</div>`;
   const w=draftWhys();
   const pages=[
-    ['Werde klar.','Jeder Tag zählt. Und deine kleine Familie wächst mit.',`${showcase()}<div class="feats"><div><i>🔥</i><span><b>Tage zählen</b></span></div><div><i>📖</i><span><b>Journal</b></span></div><div><i>⚡</i><span><b>Notfall-Knopf</b></span></div></div>`],
-    ['Wie heißt du?','Mit deinem Namen unterschreibst du dein Versprechen. Freiwillig.',`<input id="obname" placeholder="Dein Vorname" value="${esc(draft.name)}" autocomplete="given-name" data-enter="next">`],
+    ['Werde jeden Tag besser.','Ein Tag nach dem anderen. Deine kleine Crew feiert jeden davon mit.',`${showcase()}<div class="feats"><div><i>🔥</i><span><b>Tage zählen</b></span></div><div><i>📖</i><span><b>Journal</b></span></div><div><i>⚡</i><span><b>Notfall-Knopf</b></span></div></div>`],
+    ['Wie heißt du?','Mit deinem Namen unterschreibst du dein tägliches Versprechen. Freiwillig.',`<input id="obname" placeholder="Dein Vorname" value="${esc(draft.name)}" autocomplete="given-name" data-enter="next">`],
     ['Woran willst du arbeiten?','Wähl dein wichtigstes Ziel.',PRESETS.slice().sort((a,b)=>GOALS.indexOf(a[1])-GOALS.indexOf(b[1])).map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
-    [draft.r.mode==='daily'?'So hakst du ab':'Wie wird gezählt?','Passt zu deinem Ziel. Du kannst es ändern.',`${ruleFields(draft.r,draftName(),'r')}${draft.r.mode==='daily'?'':`<p class="q">Seit wann ziehst du es durch?</p>${[['today','🌱','Ich fange heute an'],['yesterday','🌤️','Seit gestern'],['date','📅','Schon länger']].map(([v,i,t])=>btn('since',`<em>${i}</em>${t}`,'opt'+(draft.since===v?' on':''),v)).join('')}${draft.since==='date'?`<p class="muted">Dein erster Tag:</p><input id="date" type="date" max="${dk()}" value="${draft.date}">`:''}<p class="prev" id="obprev">${preview()}</p>`}`],
+    [draft.r.mode==='daily'?'So hakst du ab':'Wie wird gezählt?','Welche Option passt besser zu deinem Ziel? Du kannst es später ändern.',`${ruleFields(draft.r,draftName(),'r')}${draft.r.mode==='daily'?'':`<p class="q">Wie lange machst du das schon?</p>${[['today','🌱','Ich fange heute an'],['yesterday','🌤️','Seit gestern'],['date','📅','Schon länger']].map(([v,i,t])=>btn('since',`<em>${i}</em>${t}`,'opt'+(draft.since===v?' on':''),v)).join('')}${draft.since==='date'?`<p class="muted">Dein erster Tag:</p><input id="date" type="date" max="${dk()}" value="${draft.date}">`:''}<p class="prev" id="obprev">${preview()}</p>`}`],
     [draft.r.mode==='daily'?'Wie viele Tage in Folge?':'Wie lange willst du durchhalten?','Das ist dein erstes Ziel. Du kannst es später ändern.',`<div class="goals">${[[7,'Eine Woche'],[30,'Ein Monat'],[90,'Drei Monate'],[365,'Ein Jahr']].map(([n,t])=>btn('target',`<b>${n}</b><small>Tage · ${t}</small>`,!draft.custom&&draft.target===n?'on':'',n)).join('')}</div><input id="custom" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl, z. B. 5" value="${esc(draft.custom)}"><p class="prev" id="obprev">${preview()}</p>`],
     ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`${w.map((t,i)=>`<div class="task"><i class="nr">${i+1}</i><span>${esc(t)}</span><button class="mini" data-a="obwhydel" data-v="${i}" aria-label="Grund ${i+1} löschen">✕</button></div>`).join('')}${adder('obwhy','obwhyadd',w.length?'Noch ein Grund':'Dein erster Grund')}${opts('obwhychip',WHY.filter(x=>!w.includes(x)).map(x=>[x,x]),()=>false)}`],
     ['Noch kurz drei Fragen','Freiwillig. Deine Antworten bleiben bei dir, außer du schickst sie selbst jemandem.',questions(draft,'ob')],
@@ -34,7 +34,7 @@ function onboarding(){
   return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===pages.length-1?'Starten':step?'Weiter':'Los geht\'s','pri')}${step?btn('prev','Zurück','ghost'):btn('linkview','Ich habe schon Daten auf einem anderen Gerät','ghost')}</div>`;
 }
 function questions(q,where){
-  return `<p class="q">Wann wird es am häufigsten schwierig?</p>${opts(where+'hard',HARD.map(x=>[x,x]),v=>q.hard.includes(v))}<p class="q">Was hast du schon probiert?</p><textarea id="qtried" rows="2" placeholder="z. B. Bildschirmzeit, Handy weglegen">${esc(q.tried)}</textarea><p class="q">Was soll in drei Monaten anders sein?</p><textarea id="qchange" rows="2" placeholder="z. B. besser schlafen">${esc(q.change)}</textarea><p class="q">Wie wichtig ist dir das?</p>${opts(where+'weight',WEIGHT.map(x=>[x,x]),v=>q.weight===v)}`;
+  return `<p class="q">Wann wird es am häufigsten schwierig?</p>${opts(where+'hard',HARD.map(x=>[x,x]),v=>q.hard.includes(v))}<p class="q">Was hast du schon probiert?</p><textarea id="qtried" aria-label="Was hast du schon probiert?" rows="2" placeholder="z. B. Bildschirmzeit, Handy weglegen">${esc(q.tried)}</textarea><p class="q">Was soll in drei Monaten anders sein?</p><textarea id="qchange" aria-label="Was soll anders sein?" rows="2" placeholder="z. B. besser schlafen">${esc(q.change)}</textarea><p class="q">Wie wichtig ist dir das?</p>${opts(where+'weight',WEIGHT.map(x=>[x,x]),v=>q.weight===v)}`;
 }
 function readOb(){
   const g=(id,k)=>{if($('#'+id))draft[k]=$('#'+id).value.trim()};
@@ -77,8 +77,8 @@ const fileInput=()=>`<label class="filebtn">Datei auswählen<input id="load" typ
 function backup(){const{pin,...d}=S;return JSON.stringify(d)}
 async function sendFile(){
   const f=new File([backup()],'Klarivour Sicherung.json',{type:'application/json'});
-  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();toast('Datei gespeichert');
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});markBackup();render()}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();markBackup();toast('Datei gespeichert');render();
 }
 function loadData(text){
   let d;try{d=clean(JSON.parse(text))}catch(e){return toast('Das ist keine Klarivour-Datei')}
@@ -152,7 +152,7 @@ function checkGoal(){
 }
 function goalSheet(){
   const h=main(),d=days(h),list=[7,14,30,60,90,180,365,730].filter(n=>n>d).slice(0,4);
-  layer(`<div class="center"><div class="trophy">🚀</div><h1>Dein neues Ziel</h1><p class="muted">Du stehst bei ${dayN(d)}. Wie weit gehst du jetzt?</p></div><div class="goals">${list.map(n=>btn('newtarget',`<b>${n}</b><small>Tage · noch ${n-d}</small>`,'',n)).join('')}</div><div class="row add"><input id="owngoal" type="number" inputmode="numeric" min="${d+1}" max="3650" placeholder="Eigene Zahl" data-enter="owntarget">${btn('owntarget','✓','plus')}</div>`);
+  layer(`<div class="center"><div class="trophy">🚀</div><h1>Dein neues Ziel</h1><p class="muted">Du stehst bei ${dayN(d)}. Wie weit gehst du jetzt?</p></div><div class="goals">${list.map(n=>btn('newtarget',`<b>${n}</b><small>Tage · noch ${n-d}</small>`,'',n)).join('')}</div><div class="row add"><input id="owngoal" aria-label="Eigene Zahl an Tagen" type="number" inputmode="numeric" min="${d+1}" max="3650" placeholder="Eigene Zahl" data-enter="owntarget">${btn('owntarget','✓','plus')}</div>`);
 }
 function setTarget(n){
   const h=main();if(!(n>days(h)&&n<=3650))return toast(`Wähl mehr als ${dayN(days(h))}`);

@@ -54,7 +54,7 @@ function dayPage(d){
   ${card(icon('check')+' Gewohnheiten',(jEdit?`<div id="sortlist">${hs.map(editRow).join('')}</div>${hs.length>1?'<p class="muted">Zum Verschieben am Griff ziehen.</p>':''}`:hs.map(h=>check(d.done[h.id],'jhabit',h.id,h.name)).join(''))
     +(jEdit||!hs.length?adder('newh','jaddh','Gewohnheit hinzufügen')+`<textarea id="bulk" rows="4" placeholder="Oder ganze Liste einfügen: eine pro Zeile"></textarea>${btn('jbulk','Liste übernehmen')}`:'')
     +(hs.length?btn('jedit',jEdit?'Fertig':'Liste bearbeiten','ghost'):''))}
-  ${card(icon('target')+' Tagesziele',(task?`<div class="daily">${check(d.done.daily,'jhabit','daily',taskFor(jDate),'🎲 Aufgabe des Tages')}</div>`:'')+d.goals.map(g=>check(g.done,'jgoal',g.id,g.t,g.old?'Von vorher übernommen':'',btn('jdelg','✕','mini',g.id))).join('')+adder('newg','jaddg','Ein Ziel für diesen Tag'))}
+  ${card(icon('target')+' Tagesziele',(task?`<div class="daily">${check(d.done.daily,'jhabit','daily',taskFor(jDate),'🎲 Aufgabe des Tages')}${d.done.daily?'':btn('swaptask','⇄ Andere Aufgabe','ghost swap')}</div>`:'')+d.goals.map(g=>check(g.done,'jgoal',g.id,g.t,g.old?'Von vorher übernommen':'',btn('jdelg','✕','mini',g.id))).join('')+adder('newg','jaddg','Ein Ziel für diesen Tag'))}
   </div>`;
 }
 /* Wie war dein Tag: nur Stimmung, Versuchung, Auslöser */
@@ -64,10 +64,10 @@ function evening(k){
   eve={k,mood:c?.mood??-1,urge:c?.urge??0,tags:[...(c?.tags||[])]};drawEvening();
 }
 function drawEvening(){
-  layer(`<h1>Wie war dein Tag?</h1><div class="row mood">${MOODS.map((x,i)=>`<button data-a="emood" data-v="${i}" class="${eve.mood===i?'on':''}" aria-label="${MN[i]}">${x}</button>`).join('')}</div><p>Stärkste Versuchung: <b id="uv">${eve.urge}</b> von 10</p><input id="urge" type="range" min="0" max="10" value="${eve.urge}" aria-label="Stärke der Versuchung"><div class="ends"><span>keine</span><span>sehr stark</span></div><p>Was war los?</p><p class="muted">Freiwillig. Das ist kein Rückschlag.</p><div class="chips">${TRIG.map(t=>btn('etag',t,'chip'+(eve.tags.includes(t)?' on':''),t)).join('')}</div>${btn('efinish','Speichern','pri')}`);
+  layer(`<h1>Wie war dein Tag?</h1><div class="row mood">${MOODS.map((x,i)=>`<button data-a="emood" data-v="${i}" class="${eve.mood===i?'on':''}" aria-label="${MN[i]}">${x}</button>`).join('')}</div><p>Stärkste Versuchung: <b id="uv">${eve.urge}</b> von 10</p><div class="beam" style="--p:${eve.urge/10}"><span><i></i></span><b></b><input id="urge" type="range" min="0" max="10" step="0.01" value="${eve.urge}" aria-label="Stärke der Versuchung"></div><div class="ends"><span>keine</span><span>sehr stark</span></div><p>Was war los?</p><p class="muted">Freiwillig. Das ist kein Rückschlag.</p><div class="chips">${TRIG.map(t=>btn('etag',t,'chip'+(eve.tags.includes(t)?' on':''),t)).join('')}</div>${btn('efinish','Speichern','pri')}`);
 }
 function saveMood(){
-  eve.urge=num($('#urge').value);
+  eve.urge=Math.round(num($('#urge').value));
   S.checkins[eve.k]={mood:eve.mood,urge:eve.urge,tags:eve.tags,at:Date.now()};save();
 }
 function reviewPage(d){
@@ -132,8 +132,8 @@ jaddt:()=>{const t=val('newt');if(t)edit(shift(jDate,1),d=>d.goals.push({id:uid(
 jdelt:v=>{edit(shift(jDate,1),d=>d.goals=d.goals.filter(g=>g.id!==v))},
 evening:()=>evening(dk()),
 jevening:()=>evening(jDate),
-emood:v=>{eve.urge=num($('#urge').value);eve.mood=+v;drawEvening()},
-etag:v=>{eve.urge=num($('#urge').value);eve.tags=eve.tags.includes(v)?eve.tags.filter(x=>x!==v):[...eve.tags,v];drawEvening()},
+emood:v=>{eve.urge=Math.round(num($('#urge').value));eve.mood=+v;drawEvening()},
+etag:v=>{eve.urge=Math.round(num($('#urge').value));eve.tags=eve.tags.includes(v)?eve.tags.filter(x=>x!==v):[...eve.tags,v];drawEvening()},
 efinish:()=>{saveMood();const was=day(eve.k).closed;if(was)SFX.save();else{edit(eve.k,d=>d.closed=true);party('night')}toast('Gespeichert');layer('');render()}});
 rerender.push('jrange','jtab','jday','jopen','jedit','jhabit','jgoal','jaddh','jbulk','jren','jrenok','jdelh','jaddg','jdelg','jaddt','jdelt');
 document.addEventListener('input',e=>{const f=e.target.dataset?.j;if(!f)return;edit(jDate,d=>{if(f.startsWith('thanks'))d.thanks[+f.slice(6)]=e.target.value;else d[f]=e.target.value})});

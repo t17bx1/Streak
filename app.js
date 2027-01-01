@@ -89,8 +89,9 @@ const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</s
 const btn=(a,label,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const card=(h,body,cls='')=>`<section class="card ${cls}">${h?`<h2>${h}</h2>`:''}${body}</section>`;
 const fold=(h,body)=>`<details class="card"><summary>${h}</summary>${body}</details>`;
+const VERSION=27;
 const MAIL='dackowcl@gmail.com';
-const mailLink=()=>`<a class="pri mail" data-a="mail" href="mailto:${MAIL}?subject=${encodeURIComponent('Klarivour Feedback')}">✉️ E-Mail verfassen</a><p class="muted center">${MAIL}</p>`;
+const mailLink=()=>`<a class="pri mail" data-a="mail" href="mailto:${MAIL}?subject=${encodeURIComponent(`Klarivour Feedback (Version ${VERSION})`)}">✉️ E-Mail verfassen</a><p class="muted center">${MAIL}</p>`;
 const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 function ring(h,size){const R=52,p=Math.min(1,age(h)/DAY/(next(h)||h.target));return `<svg class="ring" viewBox="0 0 120 120" style="width:${size}px;--c:${COLORS[h.color]}"><circle cx="60" cy="60" r="${R}"/><circle class="p" cx="60" cy="60" r="${R}" stroke-dasharray="${2*Math.PI*R}" stroke-dashoffset="${2*Math.PI*R*(1-Math.max(.02,p))}"/><text x="60" y="66">${h.icon}</text></svg>`}
 /* Baum wächst mit der Serie */
@@ -101,21 +102,11 @@ function syncForm(){
 }
 /* Ränge: nach der besten Serie freigeschaltet, gehen nie verloren. Das spätere Belohnungssystem kann hier andocken. */
 const RANKS=[
-  [1,'Neustart','#d08b5b','<path d="M24 9l13 14h-8v15H19V23h-8z"/>'],
-  [2,'Rekrut','#d08b5b','<path d="M12 26l12-8 12 8v5l-12-8-12 8z"/>'],
-  [3,'Kämpfer','#d08b5b','<path d="M12 21l12-8 12 8v5l-12-8-12 8z"/><path d="M12 31l12-8 12 8v5l-12-8-12 8z"/>'],
-  [5,'Standhaft','#d08b5b','<path d="M12 16l12-8 12 8v5l-12-8-12 8z"/><path d="M12 26l12-8 12 8v5l-12-8-12 8z"/><path d="M12 36l12-8 12 8v5l-12-8-12 8z"/>'],
-  [7,'Krieger','#a9b8d0','<path d="M24.0 9.0L27.7 17.9L37.3 18.7L30.0 24.9L32.2 34.3L24.0 29.3L15.8 34.3L18.0 24.9L10.7 18.7L20.3 17.9z"/>'],
-  [10,'Wächter','#a9b8d0','<path d="M15.0 14.0L17.4 19.7L23.6 20.2L18.9 24.3L20.3 30.3L15.0 27.1L9.7 30.3L11.1 24.3L6.4 20.2L12.6 19.7z"/><path d="M33.0 14.0L35.4 19.7L41.6 20.2L36.9 24.3L38.3 30.3L33.0 27.1L27.7 30.3L29.1 24.3L24.4 20.2L30.6 19.7z"/>'],
-  [14,'Bezwinger','#a9b8d0','<path d="M24.0 5.5L26.2 10.9L32.1 11.4L27.6 15.2L29.0 20.9L24.0 17.8L19.0 20.9L20.4 15.2L15.9 11.4L21.8 10.9z"/><path d="M14.0 21.5L16.2 26.9L22.1 27.4L17.6 31.2L19.0 36.9L14.0 33.8L9.0 36.9L10.4 31.2L5.9 27.4L11.8 26.9z"/><path d="M34.0 21.5L36.2 26.9L42.1 27.4L37.6 31.2L39.0 36.9L34.0 33.8L29.0 36.9L30.4 31.2L25.9 27.4L31.8 26.9z"/>'],
-  [21,'Gefestigt','#e9ad2f','<path d="M24.0 6.0L26.9 13.0L34.5 13.6L28.7 18.5L30.5 25.9L24.0 21.9L17.5 25.9L19.3 18.5L13.5 13.6L21.1 13.0z"/><path d="M12 35l12-8 12 8v5l-12-8-12 8z"/>'],
-  [30,'Selbstbeherrscht','#e9ad2f','<path d="M15 10h18l8 10-17 20L7 20z"/>'],
-  [60,'Meister','#e9ad2f','<path d="M9 16l8 7 7-12 7 12 8-7-3 18H12zM12 36h24v4H12z"/>'],
-  [90,'Befreit','#3fc4ea','<path d="M23 34C11 33 5 25 3 12c8 2 10 4 13 5-1-2-1-4-1-6 6 5 9 12 8 23zM25 34c12-1 18-9 20-22-8 2-10 4-13 5 1-2 1-4 1-6-6 5-9 12-8 23z"/>'],
-  [180,'Unerschütterlich','#3fc4ea','<path d="M3 38L18 12l7 12 5-7 15 21z"/>'],
-  [365,'Legende','#c084fc','<path d="M11 22l7 6 6-10 6 10 7-6-3 15H14z"/><path d="M24.0 3.0L25.6 6.8L29.7 7.1L26.6 9.8L27.5 13.9L24.0 11.7L20.5 13.9L21.4 9.8L18.3 7.1L22.4 6.8z"/><path d="M11.0 9.0L12.1 11.5L14.8 11.8L12.7 13.6L13.4 16.2L11.0 14.8L8.6 16.2L9.3 13.6L7.2 11.8L9.9 11.5z"/><path d="M37.0 9.0L38.1 11.5L40.8 11.8L38.7 13.6L39.4 16.2L37.0 14.8L34.6 16.2L35.3 13.6L33.2 11.8L35.9 11.5z"/>']];
+  [1,'Neustart','#34d399','🌱'],[2,'Rekrut','#2dd4bf','🚀'],[3,'Kämpfer','#38bdf8','🥊'],[5,'Standhaft','#60a5fa','⚓'],
+  [7,'Krieger','#818cf8','⚔️'],[10,'Wächter','#a78bfa','🛡️'],[14,'Bezwinger','#c084fc','⚡'],[21,'Gefestigt','#e879f9','💎'],
+  [30,'Selbstbeherrscht','#f472b6','🧘'],[60,'Meister','#fb7185','🔮'],[90,'Befreit','#fb923c','🦅'],[180,'Unerschütterlich','#fbbf24','🏔️'],[365,'Legende','#f0abfc','👑']];
 const rankOf=d=>RANKS.filter(r=>r[0]<=d).pop(),nextRank=d=>RANKS.find(r=>r[0]>d);
-const emblem=(r,ok=true,cls='')=>`<span class="emblem ${cls}${ok?' got':''}" style="--c:${r[2]}"><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${r[3]}</svg></span>`;
+const emblem=(r,ok=true,cls='')=>`<span class="emblem ${cls}${ok?' got':''}" style="--c:${r[2]}"><em aria-hidden="true">${r[3]}</em></span>`;
 const toRank=d=>{const r=nextRank(d);return r?`Noch <b>${r[0]-d} ${r[0]-d===1?'Tag':'Tage'}</b> bis zum Rang <b>${r[1]}</b>`:'Höchster Rang erreicht'};
 /* Warum als Liste, gespeichert als eine Zeile pro Grund */
 const whys=()=>S.motivation.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -149,6 +140,7 @@ home(){
   ${intention()?card('',`<small>Dein Vorsatz</small><p class="why">${esc(intention())}</p>`):''}
   ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
   ${btn('evening',J().days[t]?.closed?'✓ Stimmung eingetragen · ändern':'Wie war dein Tag?','glass')}
+  ${backupCard()}
   ${main()&&days(main())>=main().target?`<section class="card reached"><i>🏆</i><h2>Stark! Du bist schon so weit gekommen.</h2><p class="muted">${dayN(main().target)} sind geschafft. Setz dir ein neues Ziel.</p>${btn('goalsheet','Neues Ziel setzen','pri')}</section>`:''}
   ${S.opt.feed?`<section class="feedbox"><h2>✨ Dein Feed heute</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span><em>›</em></button>`).join('')}</div></section>`:''}`;
 },
@@ -191,8 +183,8 @@ settings(){
   ${card('Meine Antworten',`<p class="muted">Deine Fragen aus der Einrichtung, zum Ändern und Teilen.</p>${btn('answers','Ansehen')}`)}
   ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
   ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
-  ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
-  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 26</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
+  ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" aria-label="Uhrzeit der Erinnerung" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
+  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version ${VERSION}</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
 }};
 
 function live(){document.querySelectorAll('[data-units]').forEach(e=>{const h=find(e.dataset.units);if(!h)return;const x=Math.floor(age(h)/1000);[x/3600%24,x/60%60,x%60].forEach((v,i)=>e.children[i].firstChild.textContent=String(v|0).padStart(2,'0'))});
@@ -231,8 +223,8 @@ function detail(id){
   ${daily?card('Letzte 14 Tage',`${checkGrid(h)}<p class="muted">Tipp einen Tag an, um ihn zu ändern.</p>`):''}
   ${family(h)}
   ${stats([[best(h),'Bestwert'],[avg,'Schnitt'],daily?[misses(h),'Verpasst']:[h.history.length,'Neustarts']])}
-  ${card('Dein Ziel',`<p class="muted">${days(h)<h.target?daily?`${dayN(h.target)} in Folge.`:`${dayN(h.target)}, geschafft am ${nice(h.start+h.target*DAY)}.`:`${dayN(h.target)} geschafft. Stark.`}</p><div class="chips">${[7,30,90,365].map(n=>btn('goal',n+' Tage','chip'+(h.target===n?' on':''),n)).join('')}</div><div class="row add"><input id="newgoal" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl" data-enter="goalown">${btn('goalown','✓','plus')}</div>`)}
-  ${card('Meilensteine',`<div class="path">${[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).map(m=>`<div class="${days(h)>=m?'got':m===n?'cur':''}"><i>${days(h)>=m?'✓':''}</i>Tag ${m}${RANKS.find(r=>r[0]===m)?' · '+RANKS.find(r=>r[0]===m)[1]:''}${m===h.target?' · dein Ziel':''}</div>`).join('')}</div><input id="mark" type="number" inputmode="numeric" min="1" placeholder="Eigener Meilenstein (Tage)">${btn('addmark','Hinzufügen')}`)}
+  ${card('Dein Ziel',`<p class="muted">${days(h)<h.target?daily?`${dayN(h.target)} in Folge.`:`${dayN(h.target)}, geschafft am ${nice(h.start+h.target*DAY)}.`:`${dayN(h.target)} geschafft. Stark.`}</p><div class="chips">${[7,30,90,365].map(n=>btn('goal',n+' Tage','chip'+(h.target===n?' on':''),n)).join('')}</div><div class="row add"><input id="newgoal" aria-label="Eigenes Ziel in Tagen" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl" data-enter="goalown">${btn('goalown','✓','plus')}</div>`)}
+  ${card('Meilensteine',`<div class="path">${[...new Set([...S.marks,h.target])].sort((a,b)=>a-b).map(m=>`<div class="${days(h)>=m?'got':m===n?'cur':''}"><i>${days(h)>=m?'✓':''}</i>Tag ${m}${RANKS.find(r=>r[0]===m)?' · '+RANKS.find(r=>r[0]===m)[1]:''}${m===h.target?' · dein Ziel':''}</div>`).join('')}</div><input id="mark" aria-label="Eigener Meilenstein in Tagen" type="number" inputmode="numeric" min="1" placeholder="Eigener Meilenstein (Tage)">${btn('addmark','Hinzufügen')}`)}
   ${daily?'':card('Rückschläge',h.history.slice(-5).reverse().map(e=>`<div class="item"><span>${new Date(e.at).toLocaleDateString('de-DE')} · nach ${Math.floor(e.ms/DAY)} ${Math.floor(e.ms/DAY)===1?'Tag':'Tagen'}${[e.when,e.where,e.before,e.what].some(Boolean)?'<br><small class="muted">'+esc([e.when,e.where,e.before,e.what].filter(Boolean).join(' · '))+'</small>':''}</span></div>`).join('')||'<p class="muted">Keine eingetragen.</p>')}
   ${daily?'':btn('back','Rückschlag eintragen')}${btn('edit','Bearbeiten')}`);
 }
@@ -260,27 +252,28 @@ const HELP=[
   ['🚿','Kalt duschen','30 Sekunden kalt. Kopf neu gestartet.'],
   ['🧊','Kaltes Wasser ins Gesicht','Ein paar Mal, dann ein großes Glas trinken.'],
   ['💧','Großes Glas Wasser','Langsam austrinken, im Stehen.'],
-  ['🍳','Etwas Gutes kochen','Zum Beispiel Hackfleisch mit Reis. Protein für den Aufbau.'],
-  ['🥤','Proteinshake machen','Kurz in die Küche, shaken, in Ruhe trinken.'],
-  ['📞','Kumpel anrufen','Einfach fragen, was geht. Du musst nichts erklären.'],
-  ['🤝','Treffen ausmachen','Schreib einem Kumpel, wann ihr euch seht oder trainiert.'],
-  ['👵','Familie überraschen','Ruf Oma oder Mama an oder setz dich kurz dazu.'],
-  ['🗣️','Englisch laut','Beschreib 1 Minute auf Englisch, was du heute gemacht hast.',60],
-  ['🦉','Eine Lektion Englisch','Eine Duolingo-Lektion, danach Handy weg.'],
-  ['🔤','5 neue Wörter','Schreib 5 englische Wörter auf Papier und bau Sätze damit.'],
-  ['🎙️','1-Minuten-Video','Nimm nur für dich auf, was gerade los ist. Ehrlich und kurz.',60],
-  ['📈','Trading-Regeln schreiben','Auf Papier: deine 3 wichtigsten Regeln für den nächsten Trade.'],
-  ['💡','Business-Idee','Schreib 3 Ideen auf. Schlechte zählen auch.'],
-  ['📱','App weiterdenken','Welche eine Sache würdest du als Nächstes bauen? Skizzier sie auf Papier.'],
-  ['🇦🇺','Reise planen','Schreib 3 Dinge auf, die du unterwegs erleben willst.'],
-  ['🚗','Zukunfts-Ich','Stell dir 2 Minuten deinen perfekten Dienstag vor. Was bringt dich heute näher dahin?',120],
-  ['🍪','Zettel-Mutprobe','Schreib etwas auf, das du dir noch nicht zutraust, und mach den ersten Schritt.'],
+  ['🍳','Etwas Gutes kochen','Such dir ein einfaches Rezept und konzentrier dich nur darauf.'],
+  ['🍎','Kleiner Snack','Obst oder Nüsse, in Ruhe am Tisch.'],
+  ['📞','Jemanden anrufen','Einfach fragen, was geht. Du musst nichts erklären.'],
+  ['🤝','Treffen ausmachen','Schreib jemandem, wann ihr euch seht.'],
+  ['👵','Familie überraschen','Ruf jemanden aus der Familie an oder setz dich kurz dazu.'],
+  ['🗣️','Fremdsprache laut','Beschreib 1 Minute in einer anderen Sprache, was du heute gemacht hast.',60],
+  ['🦉','Eine Sprachlektion','Eine kurze Lektion, danach Handy weg.'],
+  ['✍️','Gedanken aufschreiben','5 Minuten alles aufs Papier, was gerade im Kopf ist.',300],
+  ['🎨','Etwas zeichnen','Egal wie es aussieht. Nur Stift und Papier.',300],
+  ['🎙️','1-Minuten-Sprachnotiz','Nimm nur für dich auf, was gerade los ist. Ehrlich und kurz.',60],
+  ['📚','10 Seiten lesen','Ein echtes Buch, Handy außer Reichweite.'],
+  ['💡','Ideen sammeln','Schreib 3 Ideen auf. Schlechte zählen auch.'],
+  ['🧩','Kopf beschäftigen','Rätsel, Sudoku oder ein Kartentrick, ohne Handy.',300],
+  ['🗺️','Etwas planen','Schreib 3 Dinge auf, auf die du dich freuen willst.'],
+  ['🔭','Zukunfts-Ich','Stell dir 2 Minuten deinen perfekten Dienstag vor. Was bringt dich heute näher dahin?',120],
+  ['💌','Nette Nachricht','Schreib jemandem, was du an ihm schätzt.'],
   ['🎯','Eine offene Sache','Erledige jetzt das kleinste Ding auf deiner Liste.'],
   ['🧹','5-Minuten-Reset','Zimmer aufräumen, Fenster auf.',300],
   ['🛏️','Bett machen und raus','Bett machen, damit du dich nicht wieder reinlegst.'],
   ['👕','Outfit fürs Gym','Leg alles für das nächste Training bereit.'],
-  ['📖','Bibel lesen','Ein Kapitel, am besten am Tisch statt im Bett.'],
-  ['🙏','Kurz beten','Sag ehrlich, was gerade los ist.'],
+  ['🪴','Etwas pflegen','Gieß Pflanzen oder versorg ein Tier.'],
+  ['🫶','Kurz innehalten','Sag dir ehrlich, was gerade los ist.'],
   ['🎧','Pump-Song','Ein Song laut, dabei Bewegung. Nicht sitzen bleiben.'],
   ['🙌','Dankbar für 3','Sag laut 3 Dinge, die heute gut waren.'],
   ['🏆','Stolz-Liste','Schreib 3 Dinge auf, die du schon geschafft hast.'],
@@ -327,7 +320,7 @@ link:async()=>{const t=$('#token').value.trim(),p=$('#pass').value;status('Verbi
 syncnow:()=>{sync()},
 unlink:()=>{if(!confirm('Dieses Gerät trennen? Deine Daten bleiben hier.'))return;cfg=null;syncState='';localStorage.removeItem(SK)},
 go:v=>{tab=v},
-pledgeview:()=>layer(`<h1>Dein Versprechen</h1><p>„Heute bleibe ich bei meinem Ziel.“</p><p class="muted">Unterschreib mit deinem Namen.</p><input id="sign" class="sign" placeholder="Dein Name" value="${esc(S.name)}" autocomplete="off">${btn('pledge','Versprechen','pri')}`),
+pledgeview:()=>layer(`<h1>Dein Versprechen</h1><p>„Heute bleibe ich bei meinem Ziel.“</p><p class="muted">Unterschreib mit deinem Namen.</p><input id="sign" aria-label="Deine Unterschrift" class="sign" placeholder="Dein Name" value="${esc(S.name)}" autocomplete="off">${btn('pledge','Versprechen','pri')}`),
 pledge:()=>{const n=$('#sign').value.trim();if(!n)return toast('Schreib deinen Namen hin');if(n!==S.name){S.name=n;touch()}S.pledges[dk()]=Date.now();save();layer('');party()},
 routine:()=>routine(0),
 rnext:()=>rstep<ROUTINE.length-1?routine(rstep+1):rate(-1),
@@ -368,7 +361,7 @@ key:v=>{if(!locked||typed.length>=S.pin.length)return;typed+=v;dots();if(typed.l
   setTimeout(()=>{if(typed===S.pin){locked=false;SFX.unlock();render()}else{typed='';const d=$('#pindots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');dots();SFX.wrong()}},180)},
 keydel:()=>{typed=typed.slice(0,-1);dots()},
 unlock:()=>{if($('#unlock').value===S.pin)locked=false;else toast('PIN stimmt nicht')},
-export:()=>copy(JSON.stringify(S)),
+export:()=>{markBackup();copy(JSON.stringify(S))},
 import:()=>{const t=prompt(cfg?'Sicherung einfügen. Mit Sync wird sie mit deinen vorhandenen Daten zusammengeführt:':'Sicherung einfügen (ersetzt alles):');if(!t)return;try{S=clean(JSON.parse(t));save();toast('Importiert')}catch(e){toast('Keine gültige Sicherung')}},
 
 sound:()=>{S.sound=!S.sound;save();SFX.tap()}};
@@ -376,7 +369,7 @@ function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>
 const rerender=['openday','go','toggle','opt','theme','savename','claim','pick','target','prev','next','pledge','savehabit','del','logback','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
 const SOUND={claim:'',savename:'save',whyadd:'save',whychip:'save',whydel:'remove',go:'tab',jtab:'tab',jrange:'tab',keydel:'erase',sos:'calm',random:'dice',close:'close',open:'open',jevening:'open',evening:'open',whyedit:'open',routine:'open',addplan:'save',savehabit:'save',jrenok:'save',jaddh:'save',jaddg:'save',jaddt:'save',delplan:'remove',delsite:'remove',jdelh:'remove',jdelg:'remove',jdelt:'remove',jhabit:'',jgoal:'',pledge:'',efinish:'',logback:'',result:''};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=a in SOUND?SOUND[a]:'tap';if(a==='key')SFX.key();else if(s)SFX[s]();A[a](b.dataset.v);if(rerender.includes(a))render()});
-document.addEventListener('input',e=>{if(e.target.id==='urge')$('#uv').textContent=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='urge'){$('#uv').textContent=Math.round(e.target.value);e.target.parentElement.style.setProperty('--p',e.target.value/10)}});
 /* Neuer Tag und erneutes Sperren nach einer Minute im Hintergrund */
 let today=dk(),hiddenAt=0;
 function newDay(){if(dk()===today)return;if(jDate===today)jDate=dk();today=dk();month=new Date();if($('#layer').hidden)render()}
