@@ -261,3 +261,4 @@ body{background:radial-gradient(110% 50% at 15% -8%,color-mix(in srgb,var(--a) 3
 .dial.done::after{content:'';position:absolute;inset:8%;border-radius:50%;border:2px solid var(--a4);animation:wave .9s ease-out both;pointer-events:none}@keyframes wave{from{opacity:.9}to{opacity:0;scale:1.5}}
 .dial.done .p{filter:drop-shadow(0 0 18px var(--a4))}
 #app .feed button{box-shadow:none!important}
+a.mail{display:block;margin-top:10px;padding:16px;border-radius:18px;text-align:center;text-decoration:none;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--a),var(--a2))}

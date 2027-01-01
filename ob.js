@@ -28,7 +28,8 @@ function onboarding(){
     [draft.r.mode==='daily'?'So hakst du ab':'Wie wird gezählt?','Passt zu deinem Ziel. Du kannst es ändern.',`${ruleFields(draft.r,draftName(),'r')}${draft.r.mode==='daily'?'':`<p class="q">Seit wann ziehst du es durch?</p>${[['today','🌱','Ich fange heute an'],['yesterday','🌤️','Seit gestern'],['date','📅','Schon länger']].map(([v,i,t])=>btn('since',`<em>${i}</em>${t}`,'opt'+(draft.since===v?' on':''),v)).join('')}${draft.since==='date'?`<p class="muted">Dein erster Tag:</p><input id="date" type="date" max="${dk()}" value="${draft.date}">`:''}<p class="prev" id="obprev">${preview()}</p>`}`],
     [draft.r.mode==='daily'?'Wie viele Tage in Folge?':'Wie lange willst du durchhalten?','Das ist dein erstes Ziel. Du kannst es später ändern.',`<div class="goals">${[[7,'Eine Woche'],[30,'Ein Monat'],[90,'Drei Monate'],[365,'Ein Jahr']].map(([n,t])=>btn('target',`<b>${n}</b><small>Tage · ${t}</small>`,!draft.custom&&draft.target===n?'on':'',n)).join('')}</div><input id="custom" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl, z. B. 5" value="${esc(draft.custom)}"><p class="prev" id="obprev">${preview()}</p>`],
     ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`${w.map((t,i)=>`<div class="task"><i class="nr">${i+1}</i><span>${esc(t)}</span><button class="mini" data-a="obwhydel" data-v="${i}" aria-label="Grund ${i+1} löschen">✕</button></div>`).join('')}${adder('obwhy','obwhyadd',w.length?'Noch ein Grund':'Dein erster Grund')}${opts('obwhychip',WHY.filter(x=>!w.includes(x)).map(x=>[x,x]),()=>false)}`],
-    ['Noch kurz drei Fragen','Freiwillig. Deine Antworten bleiben bei dir, außer du schickst sie selbst jemandem.',questions(draft,'ob')]];
+    ['Noch kurz drei Fragen','Freiwillig. Deine Antworten bleiben bei dir, außer du schickst sie selbst jemandem.',questions(draft,'ob')],
+    ['Noch eine Bitte','Klarivour befindet sich noch in der Testphase.',`${card('',`<p>Ich freue mich, wenn du mir eine E-Mail mit Verbesserungen schickst: was dir gefällt, was nervt und was dir fehlt.</p>${mailLink()}`)}`]];
   const [h,sub,body]=pages[step];
   return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===pages.length-1?'Starten':step?'Weiter':'Los geht\'s','pri')}${step?btn('prev','Zurück','ghost'):btn('linkview','Ich habe schon Daten auf einem anderen Gerät','ghost')}</div>`;
 }
@@ -46,7 +47,7 @@ function obNext(){
   if(step===2&&!draft.picks.length&&!draft.own)return toast('Wähl ein Ziel');
   if(step===2&&draft.rfor!==draftName()){draft.rfor=draftName();draft.r=newRule(draftName())}
   if(step===3&&draft.r.mode!=='daily'&&draft.since==='date'&&!draft.date)return toast('Wähl das Datum aus');
-  if(step<6){step++;return}
+  if(step<7){step++;return}
   let list=PRESETS.filter(p=>draft.picks.includes(p[1]));if(draft.own)list=[['🎯',draft.own]];
   const target=draftTarget();
   S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,target,mod:Date.now(),...ruleOf(draft.r,n),start:draft.r.mode==='daily'?Date.now():draftStart()}));
@@ -192,4 +193,5 @@ Object.assign(A,{
   goalown:()=>{const n=Math.floor(num($('#newgoal').value));if(n<1||n>3650)return toast('Zahl zwischen 1 und 3650');A.goal(n)}
 });
 rerender.push('since','obwhyadd','obwhychip','obwhydel','obhard','obweight','qasave');
+A.mail=()=>{};
 Object.assign(SOUND,{goalsheet:'open',shop:'open',timesheet:'open',newtarget:'',owntarget:'',obwhyadd:'save',obwhychip:'save',obwhydel:'remove',qasave:'save'});
