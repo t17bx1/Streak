@@ -1,4 +1,4 @@
-const C='klar-v28';
+const C='klar-v29';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','style.css','app.js','sounds.js','sync.js','journal.js','daily.js','review.js','fun.js','ob.js','modes.js','shop.js','extras.js','art.js','icon.png'].map(u=>new Request(u,{cache:'reload'}))))));
 // Erst Netz (damit Updates ankommen), offline aus dem Cache
 self.addEventListener('fetch',e=>{

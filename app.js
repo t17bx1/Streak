@@ -84,12 +84,12 @@ const win=()=>SFX.win();
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
 function party(sound='win'){SFX[sound]();for(let i=0;i<40;i++){const e=document.createElement('i');e.className='spark';e.style.cssText=`--x:${Math.random()*340-170}px;--y:${-Math.random()*440-60}px;background:${COLORS[i%6]}`;document.body.append(e);setTimeout(()=>e.remove(),1100)}}
 
-const P={sync:'<path d="M20 8a8 8 0 0 0-14-2L4 8M4 3v5h5M4 16a8 8 0 0 0 14 2l2-2M20 21v-5h-5"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',lock:'<path d="M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3"/>',heart:'<path d="M12 20C4 14 3 10 5 7s5-2 7 1c2-3 5-4 7-1s1 7-7 13z"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',check:'<path d="M4 12l5 5L20 6"/>',book:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2zM9 7h6M9 11h6"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',chart:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
+const P={trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4"/>',sync:'<path d="M20 8a8 8 0 0 0-14-2L4 8M4 3v5h5M4 16a8 8 0 0 0 14 2l2-2M20 21v-5h-5"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',lock:'<path d="M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3"/>',heart:'<path d="M12 20C4 14 3 10 5 7s5-2 7 1c2-3 5-4 7-1s1 7-7 13z"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',check:'<path d="M4 12l5 5L20 6"/>',book:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2zM9 7h6M9 11h6"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',chart:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const btn=(a,label,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const card=(h,body,cls='')=>`<section class="card ${cls}">${h?`<h2>${h}</h2>`:''}${body}</section>`;
 const fold=(h,body)=>`<details class="card"><summary>${h}</summary>${body}</details>`;
-const VERSION=28;
+const VERSION=29;
 const MAIL='dackowcl@gmail.com';
 const mailLink=()=>`<a class="pri mail" data-a="mail" href="mailto:${MAIL}?subject=${encodeURIComponent(`Klarivour Feedback (Version ${VERSION})`)}">✉️ E-Mail verfassen</a><p class="muted center">${MAIL}</p>`;
 const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
@@ -145,20 +145,22 @@ function hero(h){
   ${daily?checkCard(h):btn('backmain','Rückschlag eintragen','ghost')}`;
 }
 /* Hauptseiten */
-let tab='home',month=new Date(),locked=!!S.pin;
+let tab='home',pTab='goal',month=new Date(),locked=!!S.pin;
+const themeCard=()=>{const pts=points();return card('Farbthemen',`<p class="muted">Schalten sich mit gesammelten Sternen frei (du hast ⭐ ${pts}). Sie kosten nichts. Gesperrte kannst du antippen und ansehen.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${S.opt.theme===id?'on':''}" data-a="theme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':S.opt.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)};
 const views={
 home(){
   const t=dk(),c=S.checkins[t];
   const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<button data-a="openday" data-v="${k}" aria-label="${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})} im Journal öffnen" class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></button>`}).join('');
-  return `<div class="bhead head"><h1>Startseite</h1>${S.opt.saved&&timeGoal(main())?`<button class="timechip" data-a="timesheet" aria-label="Gesparte Zeit: ${duration(savedMinutes())}, ändern">⌛ <b>${duration(savedMinutes())}</b></button>`:''}</div><div class="week">${week}</div>
+  return `<div class="bhead head"><h1>Startseite</h1><div class="hbtns">${S.opt.saved&&timeGoal(main())?`<button class="timechip" data-a="timesheet" aria-label="Gesparte Zeit: ${duration(savedMinutes())}, ändern">⌛ <b>${duration(savedMinutes())}</b></button>`:''}<button class="mini gear profile" data-a="go" data-v="me" aria-label="Ich: Warum, Pläne, Einstellungen">${icon('user')}</button></div></div><div class="week">${week}</div>
   ${main()?hero(main()):card('',btn('add','Timer starten','pri'))}
+  ${main()&&days(main())>=main().target?`<section class="card reached"><i>🏆</i><h2>Stark! Du bist schon so weit gekommen.</h2><p class="muted">${dayN(main().target)} sind geschafft. Setz dir ein neues Ziel.</p>${btn('goalsheet','Neues Ziel setzen','pri')}</section>`:''}
   ${reviewDue()?`<button class="due" data-a="week"><span>📅</span><div><b>Dein Wochenrückblick ist da</b><small>2 Minuten, dann ein Vorsatz</small></div></button>`:''}
-  ${intention()?card('',`<small>Dein Vorsatz</small><p class="why">${esc(intention())}</p>`):''}
+  <h2 class="sec">Heute für dich</h2>
   ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
   ${btn('evening',J().days[t]?.closed||S.checkins[t]?'✓ Stimmung eingetragen · ändern':'Wie war dein Tag?','glass'+(J().days[t]?.closed||S.checkins[t]?' mooded':''))}
-  ${backupCard()}
-  ${main()&&days(main())>=main().target?`<section class="card reached"><i>🏆</i><h2>Stark! Du bist schon so weit gekommen.</h2><p class="muted">${dayN(main().target)} sind geschafft. Setz dir ein neues Ziel.</p>${btn('goalsheet','Neues Ziel setzen','pri')}</section>`:''}
-  ${S.opt.feed?`<section class="feedbox"><h2>✨ Dein Feed heute</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span><em>›</em></button>`).join('')}</div></section>`:''}`;
+  ${intention()?card('',`<small>Dein Vorsatz</small><p class="why">${esc(intention())}</p>`):''}
+  ${S.opt.feed?`<section class="feedbox"><h2>✨ Dein Feed heute</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span><em>›</em></button>`).join('')}</div></section>`:''}
+  ${backupCard()}`;
 },
 stats(){
   const cs=Object.entries(S.checkins).sort(),y=month.getFullYear(),m=month.getMonth(),back=new Set(S.habits.flatMap(h=>h.history.map(e=>dk(e.at))));
@@ -166,22 +168,28 @@ stats(){
   for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=dk(new Date(y,m,d,12));cal+=`<span class="${back.has(k)?'bad':S.pledges[k]?'good':''}${k===dk()?' now':''}">${d}<br>${back.has(k)?'↺':S.pledges[k]?'✓':S.checkins[k]?'•':''}</span>`}
   const bars=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const c=S.checkins[dk(d)];return `<div>${c?c.urge:''}${c?`<i style="height:${c.urge*8+4}%"></i>`:'–'}<span>${d.toLocaleDateString('de-DE',{weekday:'short'})}</span></div>`}).join('');
   const count={};cs.slice(-30).forEach(([,c])=>c.tags?.forEach(t=>count[t]=(count[t]||0)+1));const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0];
-  const top1=Math.max(0,...S.habits.map(best)),n=Object.keys(S.pledges).length;
-  const cur=rankOf(top1),up=nextRank(top1),got=RANKS.filter(r=>r[0]<=top1).length,ch=challenges(),pts=points(),goal=THEMES.find(t=>t[2]>pts);
-  return `<h1>Verlauf</h1>
+  const top1=Math.max(0,...S.habits.map(best));
+  const seg=`<div class="seg">${[['goal','Mein Ziel'],['habits','Gewohnheiten']].map(([k,t])=>btn('ptab',t,pTab===k?'sel':'',k)).join('')}</div>`;
+  if(pTab==='habits')return `<h1>Fortschritt</h1>${seg}${weekPage()}`;
+  return `<h1>Fortschritt</h1>${seg}
+  <div class="flame"><span>Beste Serie</span><b>${FIRE}${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
   ${btn('week','📅 Wochenrückblick','glass')}
+  ${card('',`<div class="datebar">${btn('month','‹','mini',-1)}<b>${month.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b>${btn('month','›','mini',1)}</div><div class="cal">${cal}</div><p class="muted">✓ Versprechen · • Check-in · ↺ Rückschlag</p>`)}
+  ${card('Versuchung, letzte 7 Tage',`${cs.some(([k])=>k>=dk(Date.now()-6*DAY))?`<div class="chart">${bars}</div>`:'<p class="muted">Sobald du deinen Tag abschließt, erscheint hier der Verlauf.</p>'}${top&&top[1]>=3?`<p class="muted">In deinen Einträgen kam „${esc(top[0])}“ öfter vor.</p>`:''}`)}
+  ${patterns()}`;
+},
+wins(){
+  const top1=Math.max(0,...S.habits.map(best)),cur=rankOf(top1),up=nextRank(top1),got=RANKS.filter(r=>r[0]<=top1).length,ch=challenges(),pts=points();
+  return `<h1>Erfolge</h1>
   ${card('',`<div class="bhead"><h2>Deine Ränge</h2><span>${got} / ${RANKS.length}</span></div>
   <div class="rank">${emblem(cur||RANKS[0],!!cur,'big')}<div><small>Dein Rang</small><b>${cur?cur[1]:'Noch keiner'}</b>${up?`<div class="bar"><i style="width:${top1/up[0]*100}%"></i></div><small>Noch ${up[0]-top1} ${up[0]-top1===1?'Tag':'Tage'} bis ${up[1]}</small>`:'<small>Alles erreicht</small>'}</div></div>
   <div class="ranks">${RANKS.map(r=>`<div class="${r[0]<=top1?'got':''}"${r[0]<=top1?` data-a="showrank" data-v="${r[0]}" role="button" tabindex="0"`:''}>${emblem(r,r[0]<=top1)}<b>${r[1]}</b><small>${r[0]} ${r[0]===1?'Tag':'Tage'}</small></div>`).join('')}</div>`,'trophies')}
-  ${rewardsCard()}
   ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2>${starBtn(balance())}</div><p class="muted">Jeden Montag neu. Hol dir die Sterne bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name} <span class="pts">⭐ ${c.pts}</span></b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts} ⭐`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${nextUnlock()}</p>${btn('shop','🛍️ Sternen-Shop öffnen','pri')}`)}
-  ${patterns()}
-  <div class="flame"><span>Beste Serie</span><b>${FIRE}${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
-  ${card('Versuchung, letzte 7 Tage',`${cs.some(([k])=>k>=dk(Date.now()-6*DAY))?`<div class="chart">${bars}</div>`:'<p class="muted">Sobald du deinen Tag abschließt, erscheint hier der Verlauf.</p>'}${top&&top[1]>=3?`<p class="muted">In deinen Einträgen kam „${esc(top[0])}“ öfter vor.</p>`:''}`)}
-  ${card('',`<div class="datebar">${btn('month','‹','mini',-1)}<b>${month.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b>${btn('month','›','mini',1)}</div><div class="cal">${cal}</div><p class="muted">✓ Versprechen · • Check-in · ↺ Rückschlag</p>`)}`;
+  ${rewardsCard()}
+  ${themeCard()}`;
 },
 me(){
-  return `<div class="bhead"><h1>Dein Bereich</h1><button class="mini gear" data-a="go" data-v="settings" aria-label="Einstellungen">⚙️</button></div>
+  return `<div class="bhead"><h1>Ich</h1><button class="mini gear" data-a="go" data-v="settings" aria-label="Einstellungen">⚙️</button></div>
   ${whyCard(true)}
   ${card('Wenn–dann-Pläne',`<p class="muted">Entscheide jetzt, was du im schweren Moment tust.</p>${S.plans.map((p,i)=>`<div class="item"><span>Wenn <b>${esc(p.t)}</b>, dann ${esc(p.plan)}</span>${btn('delplan','✕','',i)}</div>`).join('')}<input id="pt" list="trig" placeholder="Wenn … (z. B. Langeweile)"><datalist id="trig">${TRIG.map(t=>`<option value="${t}">`).join('')}</datalist><input id="pp" placeholder="… dann mache ich">${btn('addplan','Plan hinzufügen')}`)}
   ${card('Gib uns Feedback',`<p class="muted">Die App ist noch in der Testphase. Schreib mir, was nervt, fehlt oder besser sein könnte.</p>${mailLink()}`)}`;
@@ -190,15 +198,18 @@ settings(){
   const o=S.opt,pts=points(),sw=(a,v,label,on,sub='')=>`<button class="switch${on?' on':''}" data-a="${a}" data-v="${v}" role="switch" aria-checked="${on}"><span>${label}${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
   const pick=(k,list)=>`<div class="chips">${list.map(([v,t])=>btn('opt',t,'chip'+(o[k]===v?' on':''),k+'|'+v)).join('')}</div>`;
   return `<div class="bhead"><h1>Einstellungen</h1><button class="mini gear" data-a="go" data-v="me" aria-label="Zurück">‹</button></div>
-  ${card('Allgemein',sw('sound','','Töne',S.sound)+sw('toggle','task','Aufgabe des Tages',o.task,'Jeden Tag eine zufällige Aufgabe')+sw('toggle','feed','Dein Feed auf der Startseite',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','calm','Weniger Animationen',o.calm))}
-  ${card('Farbthema',`<p class="muted">Deine Belohnungen. Du hast insgesamt ⭐ ${pts} Sterne gesammelt. Ausgeben im Shop ändert das nicht.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${o.theme===id?'on':''}" data-a="theme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':o.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
+  <h2 class="sec">Darstellung</h2>
+  ${card('Startseite',sw('toggle','feed','Dein Feed',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','task','Aufgabe des Tages',o.task,'Im Journal bei den Tageszielen'))}
+  ${card('Ton und Bewegung',sw('sound','','Töne',S.sound)+sw('toggle','calm','Weniger Animationen',o.calm))}
   ${timeGoal(main())?card('Gesparte Zeit',`${sw('toggle','saved','Oben auf der Startseite anzeigen',o.saved)}<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`):''}
-  ${card('Code-Sperre',`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${S.pin?'Neuer Code, 4 Ziffern (leer = aus)':'Code festlegen, 4 Ziffern'}">${btn('setpin','Code übernehmen')}${S.pin?`<p class="muted">Code wieder verlangen:</p>${pick('lock',[[0,'Sofort'],[1,'Nach 1 Min'],[5,'Nach 5 Min']])}`:''}<p class="muted">Der Code ist ein Sichtschutz, keine Verschlüsselung.</p>`)}
+  <h2 class="sec">Über dich</h2>
   ${card('Dein Name',`<input id="myname" placeholder="Für dein Versprechen" value="${esc(S.name)}">${btn('savename','Speichern')}`)}
   ${card('Meine Antworten',`<p class="muted">Deine Fragen aus der Einrichtung, zum Ändern und Teilen.</p>${btn('answers','Ansehen')}`)}
+  <h2 class="sec">Sicherheit und Daten</h2>
+  ${card('Code-Sperre',`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${S.pin?'Neuer Code, 4 Ziffern (leer = aus)':'Code festlegen, 4 Ziffern'}">${btn('setpin','Code übernehmen')}${S.pin?`<p class="muted">Code wieder verlangen:</p>${pick('lock',[[0,'Sofort'],[1,'Nach 1 Min'],[5,'Nach 5 Min']])}`:''}<p class="muted">Der Code ist ein Sichtschutz, keine Verschlüsselung.</p>`)}
+  ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" aria-label="Uhrzeit der Erinnerung" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
   ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
   ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
-  ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" aria-label="Uhrzeit der Erinnerung" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
   ${fold(icon('lock')+'Daten',`<p class="muted">App-Version ${VERSION}</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
 }};
 
@@ -335,6 +346,7 @@ link:async()=>{const t=$('#token').value.trim(),p=$('#pass').value;status('Verbi
 syncnow:()=>{sync()},
 unlink:()=>{if(!confirm('Dieses Gerät trennen? Deine Daten bleiben hier.'))return;cfg=null;syncState='';localStorage.removeItem(SK)},
 go:v=>{tab=v},
+ptab:v=>{pTab=v},
 pledgeview:()=>layer(`<h1>Dein Versprechen</h1><p>„Heute bleibe ich bei meinem Ziel.“</p><p class="muted">Unterschreib mit deinem Namen.</p><input id="sign" aria-label="Deine Unterschrift" class="sign" placeholder="Dein Name" value="${esc(S.name)}" autocomplete="off">${btn('pledge','Versprechen','pri')}`),
 pledge:()=>{const n=$('#sign').value.trim();if(!n)return toast('Schreib deinen Namen hin');if(n!==S.name){S.name=n;touch()}S.pledges[dk()]=Date.now();save();layer('');party()},
 routine:()=>routine(0),
@@ -381,7 +393,7 @@ import:()=>{const t=prompt(cfg?'Sicherung einfügen. Mit Sync wird sie mit deine
 
 sound:()=>{S.sound=!S.sound;save();SFX.tap()}};
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}
-const rerender=['openday','go','toggle','opt','theme','savename','claim','pick','target','prev','next','pledge','savehabit','del','logback','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
+const rerender=['ptab','openday','go','toggle','opt','theme','savename','claim','pick','target','prev','next','pledge','savehabit','del','logback','close','month','savewhy','addplan','delplan','addsite','delsite','setpin','unlock','import','sound','linkview','unlink'];
 const SOUND={claim:'',savename:'save',whyadd:'save',whychip:'save',whydel:'remove',go:'tab',jtab:'tab',jrange:'tab',keydel:'erase',sos:'calm',random:'dice',close:'close',open:'open',jevening:'open',evening:'open',whyedit:'open',routine:'open',addplan:'save',savehabit:'save',jrenok:'save',jaddh:'save',jaddg:'save',jaddt:'save',delplan:'remove',delsite:'remove',jdelh:'remove',jdelg:'remove',jdelt:'remove',jhabit:'',jgoal:'',pledge:'',efinish:'',logback:'',result:''};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=a in SOUND?SOUND[a]:'tap';if(a==='key')SFX.key();else if(s)SFX[s]();A[a](b.dataset.v);if(rerender.includes(a))render()});
 document.addEventListener('input',e=>{if(e.target.id==='urge'){$('#uv').textContent=Math.round(e.target.value);e.target.parentElement.style.setProperty('--p',e.target.value/10)}});

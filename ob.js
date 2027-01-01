@@ -88,8 +88,8 @@ document.addEventListener('change',async e=>{if(e.target.id==='load'&&e.target.f
 document.addEventListener('input',e=>{if(!['date','custom'].includes(e.target.id)||!$('#obprev'))return;readOb();$('#obprev').innerHTML=preview();
   if(e.target.id==='custom')document.querySelectorAll('.goals button').forEach(b=>b.classList.toggle('on',!draft.custom&&+b.dataset.v===draft.target))});
 /* Untere Leiste: antippen oder gedrückt darüberwischen */
-const TABS=[['home','home','Startseite'],['journal','book','Journal'],['sos','bolt','Notfall'],['stats','chart','Verlauf'],['me','user','Ich']];
-const tabIndex=()=>TABS.findIndex(t=>t[0]===(tab==='settings'?'me':tab));
+const TABS=[['home','home','Startseite'],['journal','book','Journal'],['sos','bolt','Notfall'],['stats','chart','Fortschritt'],['wins','trophy','Erfolge']];
+const tabIndex=()=>TABS.findIndex(t=>t[0]===(tab==='settings'||tab==='me'?'home':tab));
 function glide(x){$('#nav .glide').style.transform=`translateX(${x})`}
 let lastI=0;
 function drawNav(){

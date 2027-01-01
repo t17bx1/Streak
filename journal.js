@@ -52,7 +52,7 @@ function dayPage(d){
   return `<section class="card hero"><h2>Dein Fortschritt</h2><b class="count">${n} von ${total} erledigt</b><div class="bar"><i style="width:${total?n/total*100:0}%"></i></div><p class="muted">${!total?'Leg unten deine erste Gewohnheit an.':next?'Als Nächstes: '+esc(next):'Alles erledigt. Stark!'}</p></section>
   <div class="cols">
   ${card(icon('check')+' Gewohnheiten',(jEdit?`<div id="sortlist">${hs.map(editRow).join('')}</div>${hs.length>1?'<p class="muted">Zum Verschieben am Griff ziehen.</p>':''}`:hs.map(h=>check(d.done[h.id],'jhabit',h.id,h.name)).join(''))
-    +(jEdit||!hs.length?adder('newh','jaddh','Gewohnheit hinzufügen')+`<textarea id="bulk" rows="4" placeholder="Oder ganze Liste einfügen: eine pro Zeile"></textarea>${btn('jbulk','Liste übernehmen')}`:'')
+    +(jEdit||!hs.length?adder('newh','jaddh','Gewohnheit hinzufügen')+`<details class="addr"><summary>Ganze Liste einfügen</summary><textarea id="bulk" rows="4" placeholder="Eine Gewohnheit pro Zeile" aria-label="Liste"></textarea>${btn('jbulk','Liste übernehmen')}</details>`:'')
     +(hs.length?btn('jedit',jEdit?'Fertig':'Liste bearbeiten','ghost'):''))}
   ${card(icon('target')+' Tagesziele',(task?`<div class="daily">${check(d.done.daily,'jhabit','daily',taskFor(jDate),'🎲 Aufgabe des Tages')}${d.done.daily?'':btn('swaptask','⇄ Andere Aufgabe','ghost swap')}</div>`:'')+d.goals.map(g=>check(g.done,'jgoal',g.id,g.t,g.old?'Von vorher übernommen':'',btn('jdelg','✕','mini',g.id))).join('')+adder('newg','jaddg','Ein Ziel für diesen Tag'))}
   </div>`;
@@ -79,7 +79,7 @@ function reviewPage(d){
   ${card('Was lief nicht gut?',area('bad','Was lief nicht gut','Was nimmst du daraus mit?',d.bad))}
   ${card('Notizen',area('notes','Notizen','Gedanken, Erlebnisse, Erinnerungen',d.notes,4))}
   ${card('Ziele für den nächsten Tag',t.map(g=>`<div class="item"><span>${esc(g.t)}</span>${btn('jdelt','✕','',g.id)}</div>`).join('')+adder('newt','jaddt','Ein Ziel für morgen'))}
-  </div><p class="muted center">Alles wird beim Tippen gespeichert.</p>`;
+  </div><p class="muted center">Alles wird beim Tippen gespeichert.</p>${fold('Frühere Einträge',Object.keys(J().days).filter(k=>k<=dk()&&J().days[k].mod).sort().reverse().slice(0,30).map(k=>btn('jopen',new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+(J().days[k].closed?' ✓':''),'',k)).join('')||'<p class="muted">Noch keine.</p>')}`;
 }
 const firstDay=()=>Object.keys(J().days).filter(k=>Object.keys(J().days[k].done).length||J().days[k].goals.some(g=>g.done)).sort()[0];
 /* Erledigt-Quote als Linie, je Tag oder je Woche */
@@ -94,7 +94,7 @@ function lineCard(){
   const x=i=>pts.length<2?170:36+i*(290/(pts.length-1)),y=v=>130-v*1.15,/* weiche Kurve: waagrechte Anfasser, schießt nie über 0 oder 100 % hinaus */
     line=pts.map((p,i)=>{if(!i)return`M${x(0)},${y(p[1])}`;const h=(x(i)-x(i-1))/2;return`C${x(i-1)+h},${y(pts[i-1][1])} ${x(i)-h},${y(p[1])} ${x(i)},${y(p[1])}`}).join('');
   const grid=[0,50,100].map(v=>`<line x1="30" x2="332" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v)+4}">${v}%</text>`).join('');
-  return card('Dein Verlauf',`<div class="seg">${btn('jrange','Tage',jRange==='days'?'sel':'','days')}${btn('jrange','Wochen',jRange==='weeks'?'sel':'','weeks')}</div>${pts.length?`<svg class="line" viewBox="0 0 340 155" role="img" aria-label="Erledigt in Prozent: ${pts.map(p=>p[0]+' '+Math.round(p[1])+'%').join(', ')}">${grid}<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs>${pts.length>1?`<path class="fill" d="${line}L${x(pts.length-1)},${y(0)}L${x(0)},${y(0)}Z"/><path class="curve" d="${line}"/>`:''}${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="4"/>`).join('')}<text x="${x(0)}" y="150" text-anchor="middle">${pts[0][0]}</text>${pts.length>1?`<text x="${x(pts.length-1)}" y="150" text-anchor="end">${pts.at(-1)[0]}</text>`:''}</svg><p class="muted">Anteil erledigter Gewohnheiten und Ziele.</p>`:'<p class="muted">Sobald du etwas abhakst, erscheint hier deine Linie.</p>'}`);
+  return card('Erledigt in Prozent',`<div class="seg">${btn('jrange','Tage',jRange==='days'?'sel':'','days')}${btn('jrange','Wochen',jRange==='weeks'?'sel':'','weeks')}</div>${pts.length?`<svg class="line" viewBox="0 0 340 155" role="img" aria-label="Erledigt in Prozent: ${pts.map(p=>p[0]+' '+Math.round(p[1])+'%').join(', ')}">${grid}<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs>${pts.length>1?`<path class="fill" d="${line}L${x(pts.length-1)},${y(0)}L${x(0)},${y(0)}Z"/><path class="curve" d="${line}"/>`:''}${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="4"/>`).join('')}<text x="${x(0)}" y="150" text-anchor="middle">${pts[0][0]}</text>${pts.length>1?`<text x="${x(pts.length-1)}" y="150" text-anchor="end">${pts.at(-1)[0]}</text>`:''}</svg><p class="muted">Anteil erledigter Gewohnheiten und Ziele.</p>`:'<p class="muted">Sobald du etwas abhakst, erscheint hier deine Linie.</p>'}`);
 }
 function weekPage(){
   const keys=[...Array(7)].map((_,i)=>shift(dk(),i-6)),ds=keys.map(k=>J().days[k]),hs=J().habits,first=firstDay();
@@ -102,14 +102,13 @@ function weekPage(){
   const goals=ds.flatMap(d=>d?.goals||[]);
   return `${stats([[counted.length&&hs.length?Math.round(done/(counted.length*hs.length)*100)+'%':'–','Gewohnheiten'],[goals.filter(g=>g.done).length+'/'+goals.length,'Tagesziele'],[ds.filter(d=>d?.closed).length+'/7','Abgeschlossen']])}
   ${lineCard()}
-  ${card('Deine Woche',`<div class="wrow head"><span></span>${keys.map(k=>`<i>${new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}</i>`).join('')}</div>`+(hs.map(h=>`<div class="wrow"><span>${esc(h.name)}</span>${ds.map(d=>`<i class="${d?.done[h.id]?'on':''}">${d?.done[h.id]?'●':'○'}</i>`).join('')}</div>`).join('')||'<p class="muted">Noch keine Gewohnheiten.</p>'))}
-  ${card('Frühere Einträge',Object.keys(J().days).filter(k=>k<=dk()&&J().days[k].mod).sort().reverse().slice(0,30).map(k=>btn('jopen',new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+(J().days[k].closed?' ✓':''),'',k)).join('')||'<p class="muted">Noch keine.</p>')}`;
+  ${card('Deine Woche',`<div class="wrow head"><span></span>${keys.map(k=>`<i>${new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}</i>`).join('')}</div>`+(hs.map(h=>`<div class="wrow"><span>${esc(h.name)}</span>${ds.map(d=>`<i class="${d?.done[h.id]?'on':''}">${d?.done[h.id]?'●':'○'}</i>`).join('')}</div>`).join('')||'<p class="muted">Noch keine Gewohnheiten.</p>'))}`;
 }
 views.journal=()=>{
-  const d=day(jDate),seg=[['day','Tag'],['review','Rückblick'],['week','Statistik']].map(([k,t])=>btn('jtab',t,jTab===k?'sel':'',k)).join('');
+  const d=day(jDate),seg=[['day','Tag'],['review','Rückblick']].map(([k,t])=>btn('jtab',t,jTab===k?'sel':'',k)).join('');
   return `<h1>Journal</h1><div class="seg">${seg}</div>
-  ${jTab==='week'?'':`<div class="datebar">${btn('jday','‹','mini',-1)}<b>${jDate===dk()?'Heute, ':''}${new Date(jDate+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</b>${btn('jday','›','mini',1)}</div>`}
-  ${jTab==='day'?dayPage(d):jTab==='review'?reviewPage(d):weekPage()}`;
+  <div class="datebar">${btn('jday','‹','mini',-1)}<b>${jDate===dk()?'Heute, ':''}${new Date(jDate+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</b>${btn('jday','›','mini',1)}</div>
+  ${jTab==='review'?reviewPage(d):dayPage(d)}`;
 };
 const val=id=>$('#'+id)?.value.trim();
 Object.assign(A,{

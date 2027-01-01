@@ -328,3 +328,6 @@ body.calm .card{animation:none!important}@keyframes sheen{to{background-position
 .orbit stop:nth-child(1){stop-color:var(--a4)}.orbit stop:nth-child(2){stop-color:var(--a)}.orbit stop:nth-child(3){stop-color:var(--a2)}
 [data-theme=galaxy] .orbit stop:nth-child(1){stop-color:#22d3ee}[data-theme=galaxy] .orbit stop:nth-child(2){stop-color:#a78bfa}[data-theme=galaxy] .orbit stop:nth-child(3){stop-color:#f472b6}
 [data-theme=gold] .orbit stop:nth-child(1){stop-color:#fff3c4}
+.hbtns{display:flex;align-items:center;gap:8px}.hbtns .timechip,.hbtns .profile{margin:0}.profile .ic{width:22px;height:22px}
+h2.sec{margin:18px 4px 8px}#app>.seg{margin-bottom:12px}
+@media(max-width:360px){.head h1{font-size:1.5rem}.ranks{grid-template-columns:repeat(3,minmax(0,1fr))}}

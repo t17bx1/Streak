@@ -79,7 +79,7 @@ function shop(){
   const have=balance(),pts=points();
   layer(`<h1>Sternen-Shop</h1><div class="starbig">⭐ ${have}</div><p class="muted center">${nextUnlock()}</p>
   ${shopCards()}
-  ${card('Deine Belohnungen',S.rewards.length?S.rewards.map(r=>rewardRow(r,have)).join(''):'<p class="muted">Noch keine. Leg im Verlauf unter „Eigene Belohnung“ fest, was du dir gönnen willst.</p>')}
+  ${card('Deine Belohnungen',S.rewards.length?S.rewards.map(r=>rewardRow(r,have)).join(''):'<p class="muted">Noch keine. Leg bei „Erfolge“ unter „Eigene Belohnung“ fest, was du dir gönnen willst.</p>')}
   ${card('Farbthemen',`<p class="muted">Schalten sich frei, je mehr Sterne du insgesamt gesammelt hast (${pts}). Sie kosten nichts.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${S.opt.theme===id?'on':''}" data-a="shoptheme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':S.opt.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
   ${btn('close','Fertig','pri')}`);
 }

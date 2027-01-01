@@ -30,9 +30,9 @@ const THEMES=[['violet','Violett',0,'#a855f7'],['ocean','Ozean',100,'#38a5f8'],[
 const LINES=['Du musst nicht perfekt sein, nur heute dranbleiben.','Ein Drang dauert Minuten. Deine Ziele dauern länger.','Jedes Nein jetzt ist ein Ja zu dir.','Langeweile ist kein Befehl.','Kleine Schritte zählen auch dann, wenn keiner zusieht.','Der schwerste Teil ist oft nur das Aufstehen.','Ein Rückschlag löscht nicht, was du gelernt hast.','Disziplin ist Übung, kein Talent.','Heute Abend wirst du froh sein, stark geblieben zu sein.','Wenn es im Kopf eng wird, wechsel den Raum.'];
 function feed(){
   const h=main(),d=h?days(h):0,t=dk(),out=[],open=challenges().filter(c=>c.done&&!c.claimed);
-  if(open.length)out.push(['🎁',open.length===1?'Eine Belohnung wartet':open.length+' Belohnungen warten','Im Verlauf abholen','stats']);
-  if(h&&RANKS.some(r=>r[0]===d))out.push(['🛡️','Neuer Rang: '+rankOf(d)[1],'Heute erreicht','stats']);
-  else if(nextRank(d)&&nextRank(d)[0]-d<=2)out.push(['⏳','Bald: '+nextRank(d)[1],'Noch '+(nextRank(d)[0]-d===1?'1 Tag':'2 Tage'),'stats']);
+  if(open.length)out.push(['🎁',open.length===1?'Eine Belohnung wartet':open.length+' Belohnungen warten','Bei Erfolge abholen','wins']);
+  if(h&&RANKS.some(r=>r[0]===d))out.push(['🛡️','Neuer Rang: '+rankOf(d)[1],'Heute erreicht','wins']);
+  else if(nextRank(d)&&nextRank(d)[0]-d<=2)out.push(['⏳','Bald: '+nextRank(d)[1],'Noch '+(nextRank(d)[0]-d===1?'1 Tag':'2 Tage'),'wins']);
   const y=J().days[shift(t,-1)],hs=J().habits;
   if(y&&hs.length){const n=hs.filter(x=>y.done[x.id]).length;if(n)out.push(['✅',`Gestern ${n} von ${hs.length} Gewohnheiten`,n===hs.length?'Alles geschafft. Stark.':'Heute geht noch mehr.','journal'])}
   const waves=S.sos.filter(e=>Date.now()-e.at<7*DAY).length;
