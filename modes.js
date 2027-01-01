@@ -66,8 +66,10 @@ document.addEventListener('change',e=>{if(e.target.id==='sure')$('#wipego').disa
 function showcase(){
   return `<div class="show" aria-hidden="true"><div class="dial"><svg viewBox="0 0 200 200"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs><circle cx="100" cy="100" r="84" class="t"/><circle cx="100" cy="100" r="84" class="p" id="warc"/></svg><span>${FIRE}<em id="wcount">1</em><u>Tage</u></span>${[['🏆','-4%','14%'],['📖','80%','2%'],['⭐','86%','64%'],['⚡','-6%','68%']].map(([i,x,y],n)=>`<i style="left:${x};top:${y};--d:${n*.5}s">${i}</i>`).join('')}</div><div class="walkers">${[...Array(7)].map((_,i)=>`<span style="--d:${.3+i*.22}s">${member('willkommen',i*3+1).svg}</span>`).join('')}</div></div>`;
 }
-let wn=1;
-setInterval(()=>{const c=$('#wcount');if(!c){wn=1;return}wn=wn>=36?1:wn+1;const n=Math.min(30,wn);c.textContent=n;$('#warc').style.strokeDashoffset=528*(1-n/30)},140);
+const DIAL=3000;/* so lange füllt sich der Ring; SFX.intro richtet sich danach */
+let wel=null,wt=0;
+setInterval(()=>{const c=$('#wcount');if(!c){wel=null;return}if(c!==wel){wel=c;wt=performance.now()}
+  const p=Math.min(1,(performance.now()-wt)/DIAL),n=1+Math.floor(p*29+.001);c.textContent=n;$('#warc').style.strokeDashoffset=528*(1-n/30);if(p===1)c.closest('.dial').classList.add('done')},30);
 
 Object.assign(A,{
   enter,

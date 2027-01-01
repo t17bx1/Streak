@@ -162,7 +162,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 .clan .kin{width:52px;min-height:0;margin:0;padding:0;border:0;background:none;animation:bob 2.4s ease-in-out var(--d) infinite}.kin svg{display:block;width:100%;height:auto;overflow:visible}.clan .kin.small{width:38px}
 @keyframes bob{50%{transform:translateY(-4px)}}.clan .kin.hop{animation:hop .55s ease-out}@keyframes hop{35%{transform:translateY(-22px) rotate(-10deg)}65%{transform:translateY(-4px) rotate(8deg)}}
 #say{min-height:3em;margin-top:10px}
-.fx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--bg)f2;overflow:hidden;animation:fade .25s ease-out}@keyframes fade{from{opacity:0}}
+.fx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 95%,transparent);overflow:hidden;animation:fade .25s ease-out}@keyframes fade{from{opacity:0}}
 .spark{z-index:70}
 .fx>*{position:relative}.fx small{letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;color:#c4b5fd}.fx h1{font-size:2.2rem;overflow-wrap:anywhere;max-width:100%}.fx em{margin-top:24px;font-style:normal;font-size:.8rem;color:#77748c}
 .fx .rays{position:absolute;width:160vmax;height:160vmax;left:calc(50% - 80vmax);top:calc(50% - 80vmax);background:repeating-conic-gradient(color-mix(in srgb,var(--c) 22%,transparent) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000,transparent 55%);mask:radial-gradient(circle,#000,transparent 55%);animation:spin 24s linear infinite}
@@ -189,7 +189,7 @@ nav.drag .glide{transition:scale .25s;scale:1.08 1.12;box-shadow:0 0 22px color-
 .fire path{transform-origin:24px 58px;transform-box:view-box}.fire .f1{fill:var(--f1,#ff6a2b);animation:flick 1.3s ease-in-out infinite}.fire .f2{fill:var(--f2,#ffac33);animation:flick .9s ease-in-out -.3s infinite reverse}.fire .f3{fill:var(--f3,#fff0a8);animation:flick .7s ease-in-out infinite}
 .fire b{position:absolute;bottom:60%;left:48%;width:4px;height:4px;border-radius:50%;background:var(--f2,#ffc14d);animation:ember 1.8s ease-out infinite}.fire b:nth-of-type(2){left:28%;animation-delay:.6s}.fire b:nth-of-type(3){left:68%;animation-delay:1.2s}
 @keyframes flick{0%,100%{transform:scale(1) skewX(0)}30%{transform:scale(.94,1.09) skewX(3deg)}65%{transform:scale(1.05,.93) skewX(-3deg)}}@keyframes ember{from{opacity:1;translate:0 0}to{opacity:0;translate:6px -30px;scale:.3}}
-.feedbox{margin-top:16px;padding:16px 14px 6px;border-radius:26px;border:1.5px solid transparent;background:linear-gradient(#131119,#131119) padding-box,linear-gradient(140deg,var(--a),#ffffff14 45%,#2dd4bf88) border-box;box-shadow:0 10px 30px color-mix(in srgb,var(--a) 14%,transparent)}
+.feedbox{margin-top:16px;padding:16px 14px 6px;border-radius:26px;border:1.5px solid transparent;background:linear-gradient(160deg,var(--s2),var(--s1) 70%) padding-box,linear-gradient(140deg,var(--a),var(--edge) 45%,#f0abfc88) border-box;box-shadow:var(--sh),0 10px 34px color-mix(in srgb,var(--a) 22%,transparent)}
 .feedbox h2{margin:0 4px 4px}.feed button{margin:0;padding:12px 4px;background:none;border:0;border-top:1px solid #ffffff12;border-radius:0}.feed button:first-child{border-top:0}.feed span{flex:1;min-width:0}.feed em{font-style:normal;color:#77748c;font-size:1.3rem}
 .reached{text-align:center;border-color:#ffd16666;background:linear-gradient(160deg,#35290f,var(--s1) 65%)}.reached>i{display:block;font-style:normal;font-size:2.6rem;animation:float 4s ease-in-out infinite}
 .trophy{font-size:4rem;line-height:1.2;animation:float 4s ease-in-out infinite}.fx .pri{max-width:320px;margin-top:18px}.mywhy{color:#c5c0e8}
@@ -255,3 +255,9 @@ body{background:radial-gradient(110% 50% at 15% -8%,color-mix(in srgb,var(--a) 3
 .week .done i{background:#2dd4bf}
 #app button:not(.pri):not(.ghost):not(.dashed),#layer button:not(.pri):not(.ghost):not(.dashed){box-shadow:0 8px 18px -8px #02000acc,inset 0 1px 0 #ffffff0d}
 .pri{box-shadow:0 12px 28px -6px color-mix(in srgb,var(--a) 60%,transparent),inset 0 1px 0 #ffffff40}
+
+/* Treffer bei 30 Tagen */
+.dial.done{animation:hit .6s cubic-bezier(.3,1.6,.4,1)}@keyframes hit{35%{scale:1.09}}
+.dial.done::after{content:'';position:absolute;inset:8%;border-radius:50%;border:2px solid var(--a4);animation:wave .9s ease-out both;pointer-events:none}@keyframes wave{from{opacity:.9}to{opacity:0;scale:1.5}}
+.dial.done .p{filter:drop-shadow(0 0 18px var(--a4))}
+#app .feed button{box-shadow:none!important}
