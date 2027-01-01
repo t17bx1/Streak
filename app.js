@@ -4,7 +4,7 @@ const PRESETS=[['🛡️','Pornografie vermeiden'],['🧠','Masturbation reduzie
 const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
-const OPT={lock:0,perDay:30,theme:'violet',feed:true,saved:true,task:true,secs:true,calm:false};
+const OPT={lock:0,perDay:30,theme:'violet',flame:'orange',bg:'none',conf:'color',buddy:'',feed:true,saved:true,task:true,secs:true,calm:false};
 const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],about:{},cheered:{},sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -95,8 +95,9 @@ const SFX={
   flip:()=>noise(1500,.09,.2,0,700,.7),
   step:()=>{mallet(440,0,.035,.14);mallet(587,.07,.04,.18)},
   stepback:()=>{mallet(523,0,.035,.14);mallet(392,.07,.035,.18)},
-  key:()=>{noise(1400,.028,.45);tone(190,.04,.02)},
-  erase:()=>blob(420,260,0,.035,.07),
+  /* Code-Tasten: kurzes, trockenes „Tock“ wie bei einer Handytastatur (selbst erzeugt) */
+  key:()=>{noise(3600,.012,.55,0,0,1);tone(1180,.03,.05,0,820)},
+  erase:()=>{noise(2600,.012,.4,0,0,1);tone(840,.03,.04,0,620)},
   unlock:()=>{mallet(392,0);mallet(494,.08);mallet(659,.16,.05,.4);noise(2600,.35,.05,.18,4200,3)},
   wrong:()=>{tri(175,0,.08,.13,150);tri(147,.15,.08,.2,120);noise(220,.08,.25)},
   /* mehrere Haken hintereinander klettern die Tonleiter hoch */
@@ -168,7 +169,7 @@ function hero(h){
   return `<button class="hero-timer" data-a="open" data-v="${h.id}" aria-label="${esc(h.name)}: ${d} Tage, Details öffnen">
   <span class="pill">${h.icon} ${esc(h.name)}</span>
   <span class="orbit"><span class="aura"></span><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff7ac3"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="${R}"/><circle class="arc" cx="100" cy="100" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/><circle class="knob" cx="${100+R*Math.sin(a)}" cy="${100-R*Math.cos(a)}" r="7"/></svg>
-  <span class="core">${FIRE}<em>${d}</em><u>${d<h.target?'von '+h.target+' Tagen':daily?'in Folge':d===1?'Tag':'Tage'}</u></span></span>
+  ${buddy()}<span class="core">${FIRE}<em>${d}</em><u>${d<h.target?'von '+h.target+' Tagen':daily?'in Folge':d===1?'Tag':'Tage'}</u></span></span>
   <span class="units" data-units="${h.id}" ${S.opt.secs&&!daily?'':'hidden'}><span><b></b>Std</span><span><b></b>Min</span><span><b></b>Sek</span></span>
   <span class="goal">${d<h.target?daily?`Noch <b>${dayN(h.target-d)}</b> bis zum Ziel`:`Dein Ziel: <b>${nice(h.start+h.target*DAY)}</b>`:`<b>Ziel erreicht 🎉</b>`}<small>${toRank(d)} ›</small></span></button>
   ${daily?checkCard(h):btn('backmain','Rückschlag eintragen','ghost')}`;
@@ -202,7 +203,7 @@ stats(){
   <div class="rank">${emblem(cur||RANKS[0],!!cur,'big')}<div><small>Dein Rang</small><b>${cur?cur[1]:'Noch keiner'}</b>${up?`<div class="bar"><i style="width:${top1/up[0]*100}%"></i></div><small>Noch ${up[0]-top1} ${up[0]-top1===1?'Tag':'Tage'} bis ${up[1]}</small>`:'<small>Alles erreicht</small>'}</div></div>
   <div class="ranks">${RANKS.map(r=>`<div class="${r[0]<=top1?'got':''}"${r[0]<=top1?` data-a="showrank" data-v="${r[0]}" role="button" tabindex="0"`:''}>${emblem(r,r[0]<=top1)}<b>${r[1].replace('Selbstbeherrscht','Selbst\u00adbeherrscht').replace('Unerschütterlich','Uner\u00adschütterlich')}</b><small>${r[0]} ${r[0]===1?'Tag':'Tage'}</small></div>`).join('')}</div>`,'trophies')}
   ${rewardsCard()}
-  ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2>${starBtn(pts)}</div><p class="muted">Jeden Montag neu. Hol dir die Punkte bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name}</b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts}`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${goal?`Noch ${goal[2]-pts} Punkte bis zum Farbthema „${goal[1]}“.`:'Alle Farbthemen freigeschaltet.'}</p>${btn('shop','Was kann ich mit ⭐ machen?','ghost')}`)}
+  ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2>${starBtn(pts)}</div><p class="muted">Jeden Montag neu. Hol dir die Sterne bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name} <span class="pts">⭐ ${c.pts}</span></b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts} ⭐`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${nextUnlock()}</p>${btn('shop','🛍️ Sternen-Shop öffnen','pri')}`)}
   ${patterns()}
   <div class="flame"><span>Beste Serie</span><b>${FIRE}${top1}</b><span>${top1===1?'Tag':'Tage'}</span></div>
   ${card('Versuchung, letzte 7 Tage',`${cs.some(([k])=>k>=dk(Date.now()-6*DAY))?`<div class="chart">${bars}</div>`:'<p class="muted">Sobald du deinen Tag abschließt, erscheint hier der Verlauf.</p>'}${top&&top[1]>=3?`<p class="muted">In deinen Einträgen kam „${esc(top[0])}“ öfter vor.</p>`:''}`)}
@@ -219,7 +220,7 @@ settings(){
   const pick=(k,list)=>`<div class="chips">${list.map(([v,t])=>btn('opt',t,'chip'+(o[k]===v?' on':''),k+'|'+v)).join('')}</div>`;
   return `<div class="bhead"><h1>Einstellungen</h1><button class="mini gear" data-a="go" data-v="me" aria-label="Zurück">‹</button></div>
   ${card('Allgemein',sw('sound','','Töne',S.sound)+sw('toggle','task','Aufgabe des Tages',o.task,'Jeden Tag eine zufällige Aufgabe')+sw('toggle','feed','Dein Feed auf der Startseite',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','calm','Weniger Animationen',o.calm))}
-  ${card('Farbthema',`<p class="muted">Deine Belohnungen. Du hast ⭐ ${pts} Punkte.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${o.theme===id?'on':''}" data-a="theme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':o.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
+  ${card('Farbthema',`<p class="muted">Deine Belohnungen. Du hast ⭐ ${pts} Sterne gesammelt.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${o.theme===id?'on':''}" data-a="theme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':o.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
   ${timeGoal(main())?card('Gesparte Zeit',`${sw('toggle','saved','Oben auf der Startseite anzeigen',o.saved)}<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`):''}
   ${card('Code-Sperre',`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${S.pin?'Neuer Code, 4 Ziffern (leer = aus)':'Code festlegen, 4 Ziffern'}">${btn('setpin','Code übernehmen')}${S.pin?`<p class="muted">Code wieder verlangen:</p>${pick('lock',[[0,'Sofort'],[1,'Nach 1 Min'],[5,'Nach 5 Min']])}`:''}<p class="muted">Der Code ist ein Sichtschutz, keine Verschlüsselung.</p>`)}
   ${card('Dein Name',`<input id="myname" placeholder="Für dein Versprechen" value="${esc(S.name)}">${btn('savename','Speichern')}`)}
@@ -227,7 +228,7 @@ settings(){
   ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
   ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
   ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
-  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 20</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
+  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 21</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
 }};
 
 function live(){document.querySelectorAll('[data-units]').forEach(e=>{const h=find(e.dataset.units);if(!h)return;const x=Math.floor(age(h)/1000);[x/3600%24,x/60%60,x%60].forEach((v,i)=>e.children[i].firstChild.textContent=String(v|0).padStart(2,'0'))});
@@ -237,7 +238,7 @@ function render(){
   const app=$('#app'),nav=$('#nav'),ob=!S.habits.length&&!render.skip,view=locked?'lock':ob?'ob'+step:tab;
   nav.hidden=locked||ob;
   if(locked&&render.last==='lock'&&app.querySelector('.lock'))return;
-  const th=THEMES.find(t=>t[0]===S.opt.theme)||THEMES[0];document.documentElement.dataset.theme=th[0];document.body.classList.toggle('calm',!!S.opt.calm);
+  const th=THEMES.find(t=>t[0]===S.opt.theme)||THEMES[0];document.documentElement.dataset.theme=th[0];document.body.classList.toggle('calm',!!S.opt.calm);applyLook();
   if(view===render.last)app.classList.remove('enter');
   else{app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');scrollTo(0,0);render.last=view}
   app.classList.toggle('wide',tab==='journal'&&!ob&&!locked);
@@ -353,7 +354,7 @@ const rate=k=>layer(`<div class="center"><div class="bigicon">🌊</div><h1>Wie 
 const A={
 toggle:v=>{S.opt[v]=!S.opt[v];touch();save()},
 opt:v=>{const[k,x]=v.split('|');S.opt[k]=+x;touch();save()},
-theme:v=>{const t=THEMES.find(t=>t[0]===v);if(points()<t[2])return toast(`Noch ${t[2]-points()} Punkte bis „${t[1]}“`);S.opt.theme=v;touch();save()},
+theme:v=>{const t=THEMES.find(t=>t[0]===v);if(points()<t[2])return toast(`Noch ${t[2]-points()} Sterne bis „${t[1]}“`);S.opt.theme=v;touch();save()},
 savename:()=>{S.name=$('#myname').value.trim();touch();save();toast('Gespeichert')},
 claim:v=>{const c=challenges().find(c=>c.key===v);if(!c||!c.done||c.claimed)return;const before=points();S.claimed[v]=c.pts;save();party();const t=THEMES.find(t=>t[2]>before&&t[2]<=points());toast(t?`Neues Farbthema: ${t[1]}!`:`+${c.pts} Punkte`)},
 backmain:()=>{opened=main().id;A.back()},

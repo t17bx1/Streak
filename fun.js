@@ -77,7 +77,8 @@ const starBtn=n=>`<button class="stars" data-a="shop" aria-label="${n} Sterne, B
 const rewardRow=(r,have,del)=>`<div class="chal${have>=r.cost?' done':''}"><div><b>${esc(r.name)}</b><small>${Math.min(have,r.cost)} / ${r.cost} ⭐</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,have/r.cost*100))}%"></i></div></div>${have>=r.cost?btn('redeem','Einlösen','claim',r.id):''}${del?`<button class="mini" data-a="delreward" data-v="${r.id}" aria-label="${esc(r.name)} löschen">✕</button>`:''}</div>`;
 function shop(){
   const have=balance(),pts=points();
-  layer(`<h1>Deine Sterne</h1><div class="starbig">⭐ ${have}</div>
+  layer(`<h1>Sternen-Shop</h1><div class="starbig">⭐ ${have}</div><p class="muted center">${nextUnlock()}</p>
+  ${shopCards()}
   ${card('Deine Belohnungen',S.rewards.length?S.rewards.map(r=>rewardRow(r,have)).join(''):'<p class="muted">Noch keine. Leg im Verlauf unter „Eigene Belohnung“ fest, was du dir gönnen willst.</p>')}
   ${card('Farbthemen',`<p class="muted">Schalten sich frei, je mehr Sterne du insgesamt gesammelt hast (${pts}). Sie kosten nichts.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${S.opt.theme===id?'on':''}" data-a="shoptheme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':S.opt.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
   ${btn('close','Fertig','pri')}`);

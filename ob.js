@@ -41,6 +41,7 @@ function readOb(){
 }
 function addObWhy(t){t=t.trim();if(t&&!draftWhys().includes(t))draft.why=[...draftWhys(),t].join('\n')}
 function obNext(){
+  if(!step&&!EARLY)introOnce();
   const left=$('#obwhy')?.value||'';readOb();addObWhy(left);
   if(step===2&&!draft.picks.length&&!draft.own)return toast('Wähl ein Ziel');
   if(step===2&&draft.rfor!==draftName()){draft.rfor=draftName();draft.r=newRule(draftName())}
@@ -134,7 +135,8 @@ const FIRE=`<span class="fire" aria-hidden="true"><svg viewBox="0 0 48 60"><path
 function confetti(){
   if(S.opt.calm)return;
   const c=['#8b7bff','#5eead4','#ff7ac3','#ffd166','#ff7a59','#38bdf8'],box=document.createElement('div');box.className='confetti';
-  box.innerHTML=[...Array(110)].map((_,i)=>`<i style="left:${Math.random()*100}%;background:${c[i%6]};--d:${Math.random()*1.3}s;--t:${2.2+Math.random()*1.8}s;--x:${Math.random()*160-80}px;--r:${360+Math.random()*900}deg;width:${6+Math.random()*6}px"></i>`).join('');
+  const e={hearts:['💜','💖','🩵'],party:['🥳','🎉','🎈','🍾'],stars:['⭐','🌟','✨']}[S.opt.conf];
+  box.innerHTML=[...Array(e?60:110)].map((_,i)=>`<i ${e?'class="em" ':''}style="left:${Math.random()*100}%;${e?'':`background:${c[i%6]};width:${6+Math.random()*6}px;`}--d:${Math.random()*1.3}s;--t:${2.2+Math.random()*1.8}s;--x:${Math.random()*160-80}px;--r:${360+Math.random()*900}deg">${e?e[i%e.length]:''}</i>`).join('');
   document.body.append(box);setTimeout(()=>box.remove(),5600);
 }
 function goalMoment(h){

@@ -14,7 +14,7 @@ function ruleOf(f,name){
 function ruleFields(f,name,a){
   const k=kindOf(name);
   return `${[['timer','⏱️','Timer','Zählt durchgehend. Für Dinge, die du ganz lassen willst.'],['daily','✅','Tages-Check','Du hakst jeden Tag ab: geschafft oder nicht.']].map(([v,i,t,s])=>btn(a+'mode',`<em>${i}</em><span><b>${t}</b><small>${s}</small></span>`,'opt'+(f.mode===v?' on':''),v)).join('')}
-  ${f.mode!=='daily'?'':k==='limit'?`<p class="q">Wie viel ist am Tag okay?</p><div class="chips">${[15,30,60,90,120].map(n=>btn(a+'limit',n<60?n+' Min':String(n/60).replace('.',',')+' Std','chip'+(f.limit===n?' on':''),n)).join('')}</div>`:k==='bed'?`<p class="q">Wann willst du im Bett sein?</p><input id="rbed" type="time" value="${f.bed}">`:`<p class="q">Deine Regel pro Tag</p><input id="rtext" placeholder="z. B. 10 Seiten lesen" value="${esc(f.text)}">`}`;
+  ${f.mode!=='daily'?'':k==='limit'?`<p class="q">Wie viel ist am Tag okay?</p><div class="chips">${[15,30,60,90,120].map(n=>btn(a+'limit',n<60?n+' Min':String(n/60).replace('.',',')+' Std','chip'+(f.limit===n?' on':''),n)).join('')}</div>`:k==='bed'?`<p class="q">Wann willst du im Bett sein?</p><input id="rbed" type="time" value="${f.bed}">`:`<p class="q">Was willst du jeden Tag schaffen?</p><input id="rtext" placeholder="z. B. 10 Seiten lesen" value="${esc(f.text)}"><p class="muted">Schreib es so, dass du abends klar „Ja“ oder „Nein“ sagen kannst.</p>`}`;
 }
 function readRule(f){if($('#rbed'))f.bed=$('#rbed').value||'22:30';if($('#rtext'))f.text=$('#rtext').value}
 /* Frage für einen Tag: offen, geschafft oder nicht */
@@ -45,9 +45,10 @@ const allowed=()=>{if(!EARLY)return true;try{return localStorage.getItem('klar-a
 const gate=()=>`<div class="ob gate"><div class="obbody"><div class="lockbig">🔑</div><span class="badge">Early Access</span><h1>Du bist früh dran.</h1><p class="muted">Klar ist noch in der Testphase. Gib das Passwort ein, das du bekommen hast.</p><input id="access" type="password" placeholder="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" data-enter="enter"></div>${btn('enter','Los geht\'s','pri')}</div>`;
 async function enter(){
   const v=$('#access').value.trim();
+  tone(1,.001,0);/* Ton noch während des Antippens wecken */
   if(!v||!(await pwHash(v)).startsWith(EARLY)){SFX.wrong();return toast('Das Passwort stimmt nicht')}
   try{localStorage.setItem('klar-access',EARLY)}catch(e){}
-  SFX.unlock();render.last='';render();
+  if(!introOnce())SFX.unlock();render.last='';render();
 }
 
 /* ---------- Alles löschen ---------- */
