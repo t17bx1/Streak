@@ -4,7 +4,7 @@ const PRESETS=[['🛡️','Pornografie vermeiden'],['🧠','Masturbation reduzie
 const COLORS=['#7c6cff','#2dd4bf','#ff7a59','#f472b6','#38bdf8','#a3e635'];
 const MARKS=[1,3,7,14,30,60,90,180,365];
 const TRIG=['Stress','Langeweile','Spät wach','Alleinsein','Langes Scrollen'];
-const OPT={lock:0,perDay:30,theme:'violet',flame:'orange',bg:'none',conf:'color',buddy:'',feed:true,saved:true,task:true,secs:true,calm:false};
+const OPT={lock:0,perDay:30,theme:'violet',flame:'orange',bg:'none',conf:'color',buddy:'',feed:true,saved:true,task:true,secs:true,calm:false,buzz:true};
 const fresh=()=>({seen:0,rewards:[],spent:{},claimed:{},reviews:{},opt:{...OPT},habits:[],motivation:'',plans:[],checkins:{},pledges:{},sos:[],marks:[...MARKS],sites:[],about:{},cheered:{},sound:true,pin:'',name:'',gone:[],mod:0,journal:{habits:[],days:{},mod:0}});
 const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -89,7 +89,7 @@ const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</s
 const btn=(a,label,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const card=(h,body,cls='')=>`<section class="card ${cls}">${h?`<h2>${h}</h2>`:''}${body}</section>`;
 const fold=(h,body)=>`<details class="card"><summary>${h}</summary>${body}</details>`;
-const VERSION=29;
+const VERSION=30;
 const MAIL='dackowcl@gmail.com';
 const mailLink=()=>`<a class="pri mail" data-a="mail" href="mailto:${MAIL}?subject=${encodeURIComponent(`Klarivour Feedback (Version ${VERSION})`)}">✉️ E-Mail verfassen</a><p class="muted center">${MAIL}</p>`;
 const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
@@ -200,7 +200,7 @@ settings(){
   return `<div class="bhead"><h1>Einstellungen</h1><button class="mini gear" data-a="go" data-v="me" aria-label="Zurück">‹</button></div>
   <h2 class="sec">Darstellung</h2>
   ${card('Startseite',sw('toggle','feed','Dein Feed',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','task','Aufgabe des Tages',o.task,'Im Journal bei den Tageszielen'))}
-  ${card('Ton und Bewegung',sw('sound','','Töne',S.sound)+sw('toggle','calm','Weniger Animationen',o.calm))}
+  ${card('Ton und Bewegung',sw('sound','','Töne',S.sound,'Nur bei wichtigen Momenten')+sw('toggle','buzz','Vibration',o.buzz,'Kurzes Ticken beim Antippen')+sw('toggle','calm','Weniger Animationen',o.calm))}
   ${timeGoal(main())?card('Gesparte Zeit',`${sw('toggle','saved','Oben auf der Startseite anzeigen',o.saved)}<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`):''}
   <h2 class="sec">Über dich</h2>
   ${card('Dein Name',`<input id="myname" placeholder="Für dein Versprechen" value="${esc(S.name)}">${btn('savename','Speichern')}`)}
