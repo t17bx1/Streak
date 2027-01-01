@@ -73,7 +73,7 @@ function saveMood(){
 function reviewPage(d){
   const tm=shift(jDate,1),t=J().days[tm]?.goals||[];
   const c=S.checkins[jDate];
-  return `<button class="moodcard" data-a="jevening"><span class="face">${c?MOODS[c.mood]||'📝':'＋'}</span><span class="info"><b>${c?(c.mood>=0?'Dein Tag war '+MN[c.mood]:'Eingetragen'):'Wie war dein Tag?'}</b>${c?`<small>Versuchung ${c.urge} von 10${c.tags?.length?' · '+c.tags.map(esc).join(', '):''}</small><span class="bar"><i style="width:${c.urge*10}%"></i></span>`:'<small>Stimmung und Versuchung eintragen</small>'}</span><span class="go">›</span></button><div class="cols">
+  return `<button class="moodcard${c?' mooded':''}" data-a="jevening"><span class="face">${c?MOODS[c.mood]||'📝':'＋'}</span><span class="info"><b>${c?(c.mood>=0?'Dein Tag war '+MN[c.mood]:'Eingetragen'):'Wie war dein Tag?'}</b>${c?`<small>Versuchung ${c.urge} von 10${c.tags?.length?' · '+c.tags.map(esc).join(', '):''}</small><span class="bar"><i style="width:${c.urge*10}%"></i></span>`:'<small>Stimmung und Versuchung eintragen</small>'}</span><span class="go">›</span></button><div class="cols">
   ${card(icon('heart')+' Dankbarkeit',['Ein Mensch, ein Moment, etwas Kleines','Was hat dir gutgetan?','Worüber hast du dich gefreut?'].map((p,i)=>area('thanks'+i,'Dankbarkeit '+(i+1),p,d.thanks[i],2)).join(''))}
   ${card('Was lief gut?',area('good','Was lief gut','Was ist dir gelungen?',d.good))}
   ${card('Was lief nicht gut?',area('bad','Was lief nicht gut','Was nimmst du daraus mit?',d.bad))}

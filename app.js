@@ -89,7 +89,7 @@ const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</s
 const btn=(a,label,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const card=(h,body,cls='')=>`<section class="card ${cls}">${h?`<h2>${h}</h2>`:''}${body}</section>`;
 const fold=(h,body)=>`<details class="card"><summary>${h}</summary>${body}</details>`;
-const VERSION=27;
+const VERSION=28;
 const MAIL='dackowcl@gmail.com';
 const mailLink=()=>`<a class="pri mail" data-a="mail" href="mailto:${MAIL}?subject=${encodeURIComponent(`Klarivour Feedback (Version ${VERSION})`)}">✉️ E-Mail verfassen</a><p class="muted center">${MAIL}</p>`;
 const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
@@ -101,12 +101,28 @@ function syncForm(){
   return `<p class="muted">Gleiche Daten auf iPhone und MacBook, verschlüsselt. Auf beiden Geräten denselben Schlüssel und dasselbe Passwort eingeben.</p><p><a href="https://github.com/settings/tokens/new?scopes=gist&description=Klarivour%20Sync" target="_blank" rel="noopener">1. Schlüssel bei GitHub erstellen ↗</a></p><input id="token" type="password" placeholder="2. Schlüssel (ghp_…)" autocomplete="off"><input id="pass" type="password" placeholder="3. Sync-Passwort (mind. 8 Zeichen)">${btn('link','Verbinden','pri')}<p class="muted" id="sync">${esc(syncState)}</p>`;
 }
 /* Ränge: nach der besten Serie freigeschaltet, gehen nie verloren. Das spätere Belohnungssystem kann hier andocken. */
+/* Rang: [Tage, Name, Farbe, dunkle Farbe] */
 const RANKS=[
-  [1,'Neustart','#34d399','🌱'],[2,'Rekrut','#2dd4bf','🚀'],[3,'Kämpfer','#38bdf8','🥊'],[5,'Standhaft','#60a5fa','⚓'],
-  [7,'Krieger','#818cf8','⚔️'],[10,'Wächter','#a78bfa','🛡️'],[14,'Bezwinger','#c084fc','⚡'],[21,'Gefestigt','#e879f9','💎'],
-  [30,'Selbstbeherrscht','#f472b6','🧘'],[60,'Meister','#fb7185','🔮'],[90,'Befreit','#fb923c','🦅'],[180,'Unerschütterlich','#fbbf24','🏔️'],[365,'Legende','#f0abfc','👑']];
+  [1,'Funke','#5eead4','#0f5f58'],[2,'Glut','#4ade80','#14532d'],[3,'Flamme','#a3e635','#3f6212'],
+  [5,'Kämpfer','#38bdf8','#0c4a6e'],[7,'Krieger','#60a5fa','#1e3a8a'],[10,'Wächter','#818cf8','#312e81'],
+  [14,'Elite','#c084fc','#581c87'],[21,'Champion','#e879f9','#701a75'],[30,'Meister','#f472b6','#831843'],
+  [60,'Titan','#fb7185','#7f1d1d'],[90,'Phönix','#fb923c','#7c2d12'],[180,'Mythos','#fcd34d','#78350f'],[365,'Legende','#f5d0fe','#6b21a8']];
 const rankOf=d=>RANKS.filter(r=>r[0]<=d).pop(),nextRank=d=>RANKS.find(r=>r[0]>d);
-const emblem=(r,ok=true,cls='')=>`<span class="emblem ${cls}${ok?' got':''}" style="--c:${r[2]}"><em aria-hidden="true">${r[3]}</em></span>`;
+/* Wappen im Spiele-Stil: je höher, desto mehr Flügel, Zacken und Krone */
+let gid=0;
+function crest(r){
+  const t=RANKS.indexOf(r),g=Math.floor(t/3),[,,c,d]=r,u='rk'+(++gid),P=(p,x='')=>`<path d="${p}" ${x}/>`,both=h=>h+`<g transform="matrix(-1 0 0 1 100 0)">${h}</g>`;
+  const metal=`fill="url(#${u}a)" stroke="${d}" stroke-width="1" stroke-linejoin="round"`;
+  const wings=['','M29 44L8 34L14 52L24 60L32 60Z','M30 40L3 24L9 42L5 44L14 55L11 58L23 66L34 62Z','M30 38L1 14L8 32L2 35L11 47L6 51L17 60L13 65L27 72L36 64Z','M31 38L0 6L7 27L0 30L9 43L2 47L13 57L6 63L20 69L15 76L32 78L38 66Z'][g];
+  const frame=['M50 14L75 38L50 86L25 38Z','M50 14L74 25L72 60L50 86L28 60L26 25Z','M50 10L72 24L79 50L50 88L21 50L28 24Z','M50 8L66 22L80 22L74 58L50 90L26 58L20 22L34 22Z','M50 6L64 20L82 18L76 40L84 52L50 94L16 52L24 40L18 18L36 20Z'][g];
+  const top=g<2?'':g<3?P('M40 17L50 2L60 17L50 13Z',metal):g<4?P('M32 20L34 5L43 13L50 0L57 13L66 5L68 20L50 13Z',metal):P('M28 20L26 2L38 11L43 0L50 9L57 0L62 11L74 2L72 20L50 11Z',metal);
+  const core=g<4?P('M50 30L64 46L50 68L36 46Z',`fill="url(#${u}b)"`)+P('M50 30L36 46L50 46Z','fill="#fff" opacity=".55"')+P('M50 46L64 46L50 68Z',`fill="${d}" opacity=".5"`)
+    :P('M52 27C55 39 66 44 64 56C62 66 55 70 49 69C40 68 35 61 37 52C38 47 42 45 44 41C45 47 47 49 49 49C46 41 48 33 52 27Z',`fill="url(#${u}b)"`)+P('M50 49C54 54 57 57 56 61C55 66 45 66 44 61C43 56 48 54 50 49Z','fill="#fff"');
+  const pips=t===12?'':[...Array(t%3+1)].map((_,i,a)=>{const x=50+(i-(a.length-1)/2)*11;return P(`M${x} 88L${x+4.5} 93L${x} 98L${x-4.5} 93Z`,`fill="${c}" stroke="#fff" stroke-width=".8"`)}).join('');
+  const halo=t===12?`<circle cx="50" cy="48" r="46" fill="none" stroke="url(#${u}c)" stroke-width="2.2" stroke-dasharray="3 5"/>`:'';
+  return `<svg viewBox="-2 -3 104 104" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><radialGradient id="${u}b" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient><linearGradient id="${u}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#f0abfc"/><stop offset="1" stop-color="#fcd34d"/></linearGradient></defs>${halo}${wings?both(P(wings,metal)):''}${top}${P(frame,metal)}${P(frame,`fill="#120826" opacity=".82" transform="translate(50 49) scale(.72) translate(-50 -49)"`)}${both(P('M30 40L36 34L36 52Z',`fill="${c}" opacity=".7"`))}${core}${pips}</svg>`;
+}
+const emblem=(r,ok=true,cls='')=>`<span class="emblem ${cls}${ok?' got':''}" style="--c:${r[2]}">${crest(r)}</span>`;
 const toRank=d=>{const r=nextRank(d);return r?`Noch <b>${r[0]-d} ${r[0]-d===1?'Tag':'Tage'}</b> bis zum Rang <b>${r[1]}</b>`:'Höchster Rang erreicht'};
 /* Warum als Liste, gespeichert als eine Zeile pro Grund */
 const whys=()=>S.motivation.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -139,7 +155,7 @@ home(){
   ${reviewDue()?`<button class="due" data-a="week"><span>📅</span><div><b>Dein Wochenrückblick ist da</b><small>2 Minuten, dann ein Vorsatz</small></div></button>`:''}
   ${intention()?card('',`<small>Dein Vorsatz</small><p class="why">${esc(intention())}</p>`):''}
   ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
-  ${btn('evening',J().days[t]?.closed?'✓ Stimmung eingetragen · ändern':'Wie war dein Tag?','glass')}
+  ${btn('evening',J().days[t]?.closed||S.checkins[t]?'✓ Stimmung eingetragen · ändern':'Wie war dein Tag?','glass'+(J().days[t]?.closed||S.checkins[t]?' mooded':''))}
   ${backupCard()}
   ${main()&&days(main())>=main().target?`<section class="card reached"><i>🏆</i><h2>Stark! Du bist schon so weit gekommen.</h2><p class="muted">${dayN(main().target)} sind geschafft. Setz dir ein neues Ziel.</p>${btn('goalsheet','Neues Ziel setzen','pri')}</section>`:''}
   ${S.opt.feed?`<section class="feedbox"><h2>✨ Dein Feed heute</h2><div class="feed">${feed().map(([i,a,b,to])=>`<button data-a="go" data-v="${to}"><i>${i}</i><span><b>${esc(a)}</b><small>${b}</small></span><em>›</em></button>`).join('')}</div></section>`:''}`;
@@ -156,7 +172,7 @@ stats(){
   ${btn('week','📅 Wochenrückblick','glass')}
   ${card('',`<div class="bhead"><h2>Deine Ränge</h2><span>${got} / ${RANKS.length}</span></div>
   <div class="rank">${emblem(cur||RANKS[0],!!cur,'big')}<div><small>Dein Rang</small><b>${cur?cur[1]:'Noch keiner'}</b>${up?`<div class="bar"><i style="width:${top1/up[0]*100}%"></i></div><small>Noch ${up[0]-top1} ${up[0]-top1===1?'Tag':'Tage'} bis ${up[1]}</small>`:'<small>Alles erreicht</small>'}</div></div>
-  <div class="ranks">${RANKS.map(r=>`<div class="${r[0]<=top1?'got':''}"${r[0]<=top1?` data-a="showrank" data-v="${r[0]}" role="button" tabindex="0"`:''}>${emblem(r,r[0]<=top1)}<b>${r[1].replace('Selbstbeherrscht','Selbst\u00adbeherrscht').replace('Unerschütterlich','Uner\u00adschütterlich')}</b><small>${r[0]} ${r[0]===1?'Tag':'Tage'}</small></div>`).join('')}</div>`,'trophies')}
+  <div class="ranks">${RANKS.map(r=>`<div class="${r[0]<=top1?'got':''}"${r[0]<=top1?` data-a="showrank" data-v="${r[0]}" role="button" tabindex="0"`:''}>${emblem(r,r[0]<=top1)}<b>${r[1]}</b><small>${r[0]} ${r[0]===1?'Tag':'Tage'}</small></div>`).join('')}</div>`,'trophies')}
   ${rewardsCard()}
   ${card('',`<div class="bhead"><h2>Wochen-Challenges</h2>${starBtn(balance())}</div><p class="muted">Jeden Montag neu. Hol dir die Sterne bis Sonntag ab.</p>${ch.map(c=>`<div class="chal${c.done?' done':''}"><div><b>${c.name} <span class="pts">⭐ ${c.pts}</span></b><small>${c.text}</small><div class="bar"><i style="width:${c.have/c.goal*100}%"></i></div></div>${c.claimed?'<em>✓</em>':c.done?btn('claim',`+${c.pts} ⭐`,'claim',c.key):`<em>${c.have}/${c.goal}</em>`}</div>`).join('')}<p class="muted">${nextUnlock()}</p>${btn('shop','🛍️ Sternen-Shop öffnen','pri')}`)}
   ${patterns()}
@@ -168,14 +184,13 @@ me(){
   return `<div class="bhead"><h1>Dein Bereich</h1><button class="mini gear" data-a="go" data-v="settings" aria-label="Einstellungen">⚙️</button></div>
   ${whyCard(true)}
   ${card('Wenn–dann-Pläne',`<p class="muted">Entscheide jetzt, was du im schweren Moment tust.</p>${S.plans.map((p,i)=>`<div class="item"><span>Wenn <b>${esc(p.t)}</b>, dann ${esc(p.plan)}</span>${btn('delplan','✕','',i)}</div>`).join('')}<input id="pt" list="trig" placeholder="Wenn … (z. B. Langeweile)"><datalist id="trig">${TRIG.map(t=>`<option value="${t}">`).join('')}</datalist><input id="pp" placeholder="… dann mache ich">${btn('addplan','Plan hinzufügen')}`)}
-  ${card('Gib uns Feedback',`<p class="muted">Die App ist noch in der Testphase. Schreib mir, was nervt, fehlt oder besser sein könnte.</p>${mailLink()}`)}
-  ${btn('go','⚙️ Einstellungen','glass','settings')}`;
+  ${card('Gib uns Feedback',`<p class="muted">Die App ist noch in der Testphase. Schreib mir, was nervt, fehlt oder besser sein könnte.</p>${mailLink()}`)}`;
 },
 settings(){
   const o=S.opt,pts=points(),sw=(a,v,label,on,sub='')=>`<button class="switch${on?' on':''}" data-a="${a}" data-v="${v}" role="switch" aria-checked="${on}"><span>${label}${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
   const pick=(k,list)=>`<div class="chips">${list.map(([v,t])=>btn('opt',t,'chip'+(o[k]===v?' on':''),k+'|'+v)).join('')}</div>`;
   return `<div class="bhead"><h1>Einstellungen</h1><button class="mini gear" data-a="go" data-v="me" aria-label="Zurück">‹</button></div>
-  ${card('Allgemein',sw('sound','','Töne',S.sound)+sw('toggle','task','Aufgabe des Tages',o.task,'Jeden Tag eine zufällige Aufgabe')+sw('toggle','feed','Dein Feed auf der Startseite',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+btn('replay','▶ Willkommen nochmal ansehen')+sw('toggle','calm','Weniger Animationen',o.calm))}
+  ${card('Allgemein',sw('sound','','Töne',S.sound)+sw('toggle','task','Aufgabe des Tages',o.task,'Jeden Tag eine zufällige Aufgabe')+sw('toggle','feed','Dein Feed auf der Startseite',o.feed)+sw('toggle','secs','Stunden, Minuten, Sekunden',o.secs,'Unter dem großen Timer')+sw('toggle','calm','Weniger Animationen',o.calm))}
   ${card('Farbthema',`<p class="muted">Deine Belohnungen. Du hast insgesamt ⭐ ${pts} Sterne gesammelt. Ausgeben im Shop ändert das nicht.</p><div class="themes">${THEMES.map(([id,n,need,c])=>`<button class="${o.theme===id?'on':''}" data-a="theme" data-v="${id}" style="--c:${c}"><i>${pts<need?'🔒':''}</i>${n}<small>${pts<need?need+' ⭐':o.theme===id?'Aktiv':'Frei'}</small></button>`).join('')}</div>`)}
   ${timeGoal(main())?card('Gesparte Zeit',`${sw('toggle','saved','Oben auf der Startseite anzeigen',o.saved)}<p class="muted">Wie viel Zeit sparst du an einem sauberen Tag?</p>${pick('perDay',[[15,'15 Min'],[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'90 Min']])}`):''}
   ${card('Code-Sperre',`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${S.pin?'Neuer Code, 4 Ziffern (leer = aus)':'Code festlegen, 4 Ziffern'}">${btn('setpin','Code übernehmen')}${S.pin?`<p class="muted">Code wieder verlangen:</p>${pick('lock',[[0,'Sofort'],[1,'Nach 1 Min'],[5,'Nach 5 Min']])}`:''}<p class="muted">Der Code ist ein Sichtschutz, keine Verschlüsselung.</p>`)}

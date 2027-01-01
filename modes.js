@@ -48,7 +48,7 @@ async function enter(){
   tone(1,.001,0);/* Ton noch während des Antippens wecken */
   if(!v||!(await pwHash(v)).startsWith(EARLY)){SFX.wrong();return toast('Das Passwort stimmt nicht')}
   try{localStorage.setItem('klar-access',EARLY)}catch(e){}
-  if(!introOnce())SFX.unlock();render.last='';render();
+  if(S.habits.length)SFX.unlock();render.last='';render();
 }
 
 /* ---------- Alles löschen ---------- */

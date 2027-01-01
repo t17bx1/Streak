@@ -42,7 +42,6 @@ function readOb(){
 }
 function addObWhy(t){t=t.trim();if(t&&!draftWhys().includes(t))draft.why=[...draftWhys(),t].join('\n')}
 function obNext(){
-  if(!step&&!EARLY)introOnce();
   const left=$('#obwhy')?.value||'';readOb();addObWhy(left);
   if(step===2&&!draft.picks.length&&!draft.own)return toast('Wähl ein Ziel');
   if(step===2&&draft.rfor!==draftName()){draft.rfor=draftName();draft.r=newRule(draftName())}

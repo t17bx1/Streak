@@ -28,14 +28,8 @@ function buy(v){
 }
 /* Aussehen anwenden */
 function applyLook(){
-  const d=document.documentElement.dataset;d.flame=S.opt.flame;d.bg=S.opt.bg;
+  const d=document.documentElement.dataset;d.flame=S.opt.flame;d.bg=S.opt.bg;window.themeFx&&themeFx(d.theme);
   if(!$('#bgfx'))document.body.insertAdjacentHTML('afterbegin','<div id="bgfx" aria-hidden="true"><i></i><i></i></div>');
 }
-function introOnce(){
-  try{if(localStorage.getItem('klar-intro'))return false;localStorage.setItem('klar-intro','1')}catch(e){}
-  SFX.intro();return true;
-}
-/* Willkommen noch einmal ansehen und anhören (Einstellungen) */
-const replay=()=>{layer(`<div class="center"><h1>Werde jeden Tag besser.</h1></div>${showcase()}${btn('close','Schließen','ghost')}`);SFX.intro()};
-Object.assign(A,{buy,replay});
-Object.assign(SOUND,{buy:'',replay:''});
+Object.assign(A,{buy});
+Object.assign(SOUND,{buy:''});

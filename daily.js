@@ -25,7 +25,7 @@ function challenges(){
   return [0,3,5].map(o=>POOL[(n*3+o)%POOL.length]).map(([id,name,goal,pts,text,count])=>{const have=Math.min(goal,count(keys)),key=week+':'+id;return{key,name,goal,pts,text,have,done:have>=goal,claimed:key in S.claimed}});
 }
 const points=()=>Object.values(S.claimed).reduce((a,b)=>a+b,0);
-const THEMES=[['violet','Violett',0,'#8b7bff'],['ocean','Ozean',100,'#38a5f8'],['emerald','Smaragd',250,'#22c58b'],['ember','Glut',500,'#ff7a45'],['gold','Gold',1000,'#e0a526']];
+const THEMES=[['violet','Violett',0,'#a855f7'],['ocean','Ozean',100,'#38a5f8'],['emerald','Smaragd',250,'#22c58b'],['ember','Glut',500,'#ff7a45'],['gold','Gold',1000,'#e0a526'],['galaxy','Galaxie',2000,'#b794ff']];
 
 const LINES=['Du musst nicht perfekt sein, nur heute dranbleiben.','Ein Drang dauert Minuten. Deine Ziele dauern länger.','Jedes Nein jetzt ist ein Ja zu dir.','Langeweile ist kein Befehl.','Kleine Schritte zählen auch dann, wenn keiner zusieht.','Der schwerste Teil ist oft nur das Aufstehen.','Ein Rückschlag löscht nicht, was du gelernt hast.','Disziplin ist Übung, kein Talent.','Heute Abend wirst du froh sein, stark geblieben zu sein.','Wenn es im Kopf eng wird, wechsel den Raum.'];
 function feed(){
