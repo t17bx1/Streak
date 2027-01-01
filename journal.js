@@ -38,7 +38,7 @@ document.addEventListener('pointerdown',e=>{
   grip.setPointerCapture(e.pointerId);row.classList.add('drag');SFX.grab();
   const move=ev=>{const dy=Math.max(tops[0]-tops[from],Math.min(tops.at(-1)-tops[from],ev.pageY-y0));row.style.transform=`translateY(${dy}px) scale(1.04)`;
     const mid=tops[from]+dy,n=tops.reduce((best,t,i)=>Math.abs(t-mid)<Math.abs(tops[best]-mid)?i:best,0);
-    if(n!==to){to=n;tone(900,.04,.025)}
+    if(n!==to){to=n;SFX.scrub()}
     rows.forEach((r,i)=>{if(r!==row)r.style.transform=i>from&&i<=to?`translateY(${-step}px)`:i<from&&i>=to?`translateY(${step}px)`:''})};
   const end=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);
     row.classList.remove('drag');row.style.transform=`translateY(${tops[to]-tops[from]}px)`;SFX.drop();setTimeout(()=>{moveHabit(from,to);render()},220)};

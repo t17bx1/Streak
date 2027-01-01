@@ -79,46 +79,7 @@ function noise(f,dur,vol,delay=0,to=0,q=1.4){
   try{const n=Math.ceil(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(to?Math.sin(Math.PI*i/n):Math.pow(1-i/n,4));
     const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+.02+delay;s.buffer=buf;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.value=vol;s.connect(b);b.connect(g);g.connect(ac.destination);s.start(t)}catch(e){}
 }
-/* Jede Aktion hat ihren eigenen Klang: Holz, Glocke, Blubb, Wisch. Weich und nicht zu hoch. */
-const pickOne=l=>l[Math.random()*l.length|0];
-const mallet=(f,delay=0,vol=.05,dur=.22)=>{tone(f,dur,vol,delay);tone(f*3.93,dur*.22,vol*.22,delay)};
-const bell=(f,delay=0,vol=.035,dur=.9)=>{tone(f,dur,vol,delay);tone(f*2.76,dur*.45,vol*.28,delay);tone(f*5.4,dur*.18,vol*.1,delay)};
-const blob=(f,to,delay=0,vol=.05,dur=.11)=>tone(f,dur,vol,delay,to);
-const tri=(f,delay=0,vol=.04,dur=.3,to=0)=>tone(f,dur,vol,delay,to,'triangle');
-const PENTA=[392,440,523,587,659,784];
-let combo=0,comboAt=0;
-const SFX={
-  tap:()=>tri(pickOne([330,370,415]),0,.028,.06,220),
-  tab:()=>blob(300,520,0,.045,.09),
-  select:()=>mallet(pickOne([392,440,523]),0,.04,.16),
-  switch:()=>{noise(1100,.025,.2);tri(523,.05,.03,.07)},
-  flip:()=>noise(1500,.09,.2,0,700,.7),
-  step:()=>{mallet(440,0,.035,.14);mallet(587,.07,.04,.18)},
-  stepback:()=>{mallet(523,0,.035,.14);mallet(392,.07,.035,.18)},
-  /* Code-Tasten: kurzes, trockenes „Tock“ wie bei einer Handytastatur (selbst erzeugt) */
-  key:()=>{noise(3600,.012,.55,0,0,1);tone(1180,.03,.05,0,820)},
-  erase:()=>{noise(2600,.012,.4,0,0,1);tone(840,.03,.04,0,620)},
-  unlock:()=>{mallet(392,0);mallet(494,.08);mallet(659,.16,.05,.4);noise(2600,.35,.05,.18,4200,3)},
-  wrong:()=>{tri(175,0,.08,.13,150);tri(147,.15,.08,.2,120);noise(220,.08,.25)},
-  /* mehrere Haken hintereinander klettern die Tonleiter hoch */
-  check:()=>{const now=Date.now();combo=now-comboAt<6000?Math.min(combo+1,PENTA.length-1):0;comboAt=now;noise(800,.025,.16);mallet(PENTA[combo],.01,.06,.28)},
-  uncheck:()=>blob(440,230,0,.04,.13),
-  grab:()=>blob(220,440,0,.05,.08),
-  drop:()=>{blob(300,120,0,.07,.14);noise(350,.04,.25)},
-  remove:()=>{noise(1800,.18,.22,0,300,.8);tri(260,.02,.035,.2,90)},
-  open:()=>{noise(450,.14,.13,0,1300,.9);blob(330,494,.05,.025,.12)},
-  close:()=>{noise(1200,.11,.11,0,350,.9);blob(440,294,.02,.022,.1)},
-  save:()=>{bell(523,0,.03,.4);bell(784,.09,.026,.55)},
-  sparkle:()=>[880,1047,1319,1175].forEach((f,i)=>tone(f,.16,.018,i*.055)),
-  calm:()=>{bell(196,0,.05,2.4);tone(294,1.8,.018,.15);tone(197.5,2.2,.02,.05)},
-  dice:()=>{[0,.05,.11,.18,.27].forEach(t=>noise(600+Math.random()*900,.025,.25,t,0,3));mallet(pickOne(PENTA),.38,.045)},
-  win:()=>pickOne([[392,494,587,784],[440,554,659,880],[349,440,523,698]]).forEach((f,i)=>mallet(f,i*.085,.05,.35)),
-  rank:()=>{[262,330,392].forEach((f,i)=>tri(f,i*.12,.04,.2));[523,659,784].forEach(f=>tri(f,.38,.028,.9));bell(1047,.38,.022,1.2);noise(3000,.7,.05,.4,5200,2.5)},
-  night:()=>[659,523,440,330].forEach((f,i)=>bell(f,i*.24,.025,.9)),
-  again:()=>{tri(220,0,.035,.5);tri(277,.16,.035,.5);tri(330,.32,.04,.8);bell(440,.48,.018,.9)},
-  fling:()=>{noise(250,1.3,.5,.1,1400,.8);noise(900,.9,.25,.7,300,.8);tone(900,.9,.03,.35,180)},
-  kin:()=>{const f=240+Math.random()*180;blob(f,f*1.6,0,.04,.09);blob(f*1.3,f*(Math.random()<.5?.9:2),.11,.035,.12)}
-};
+const SFX={};/* Klänge stehen in sounds.js */
 const win=()=>SFX.win();
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
 function party(sound='win'){SFX[sound]();for(let i=0;i<40;i++){const e=document.createElement('i');e.className='spark';e.style.cssText=`--x:${Math.random()*340-170}px;--y:${-Math.random()*440-60}px;background:${COLORS[i%6]}`;document.body.append(e);setTimeout(()=>e.remove(),1100)}}
@@ -228,7 +189,7 @@ settings(){
   ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
   ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
   ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
-  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 24</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
+  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 25</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
 }};
 
 function live(){document.querySelectorAll('[data-units]').forEach(e=>{const h=find(e.dataset.units);if(!h)return;const x=Math.floor(age(h)/1000);[x/3600%24,x/60%60,x%60].forEach((v,i)=>e.children[i].firstChild.textContent=String(v|0).padStart(2,'0'))});
