@@ -82,7 +82,7 @@ async function connect(token,pass){
   const all=await gh('/gists?per_page=100',token);
   let id=all.find(g=>g.files[FILE])?.id;
   if(id){const g=await gh('/gists/'+id,token),f=g.files[FILE];await unseal(f.truncated?await(await fetch(f.raw_url)).text():f.content,pass)}
-  else id=(await gh('/gists',token,'POST',{description:'Klar Sync (verschlüsselt)',public:false,files:{[FILE]:{content:await seal({...S,pin:''},pass)}}})).id;
+  else id=(await gh('/gists',token,'POST',{description:'Klarivour Sync (verschlüsselt)',public:false,files:{[FILE]:{content:await seal({...S,pin:''},pass)}}})).id;
   cfg={token,pass,id};localStorage.setItem(SK,JSON.stringify(cfg));
   await sync(true);
 }

@@ -42,7 +42,7 @@ function setCheck(id,key,val){
 const EARLY='284f75bc89c56736';
 const pwHash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const allowed=()=>{if(!EARLY)return true;try{return localStorage.getItem('klar-access')===EARLY}catch(e){return false}};
-const gate=()=>`<div class="ob gate"><div class="obbody"><div class="lockbig">🔑</div><span class="badge">Early Access</span><h1>Du bist früh dran.</h1><p class="muted">Klar ist noch in der Testphase. Gib das Passwort ein, das du bekommen hast.</p><input id="access" type="password" placeholder="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" data-enter="enter"></div>${btn('enter','Los geht\'s','pri')}</div>`;
+const gate=()=>`<div class="ob gate"><div class="obbody"><div class="lockbig">🔑</div><span class="badge">Early Access</span><h1>Du bist früh dran.</h1><p class="muted">Klarivour ist noch in der Testphase. Gib das Passwort ein, das du bekommen hast.</p><input id="access" type="password" placeholder="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" data-enter="enter"></div>${btn('enter','Los geht\'s','pri')}</div>`;
 async function enter(){
   const v=$('#access').value.trim();
   tone(1,.001,0);/* Ton noch während des Antippens wecken */

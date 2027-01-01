@@ -134,7 +134,7 @@ function ring(h,size){const R=52,p=Math.min(1,age(h)/DAY/(next(h)||h.target));re
 /* Einrichtung */
 function syncForm(){
   if(cfg)return `<p>✓ Dieses Gerät ist verbunden.</p><p class="muted">Der GitHub-Schlüssel liegt auf diesem Gerät. Geht es verloren, lösch den Schlüssel bei GitHub.</p><p class="muted" id="sync">${esc(syncState)}</p>${btn('syncnow','Jetzt synchronisieren')}${btn('unlink','Gerät trennen','ghost')}`;
-  return `<p class="muted">Gleiche Daten auf iPhone und MacBook, verschlüsselt. Auf beiden Geräten denselben Schlüssel und dasselbe Passwort eingeben.</p><p><a href="https://github.com/settings/tokens/new?scopes=gist&description=Klar%20Sync" target="_blank" rel="noopener">1. Schlüssel bei GitHub erstellen ↗</a></p><input id="token" type="password" placeholder="2. Schlüssel (ghp_…)" autocomplete="off"><input id="pass" type="password" placeholder="3. Sync-Passwort (mind. 8 Zeichen)">${btn('link','Verbinden','pri')}<p class="muted" id="sync">${esc(syncState)}</p>`;
+  return `<p class="muted">Gleiche Daten auf iPhone und MacBook, verschlüsselt. Auf beiden Geräten denselben Schlüssel und dasselbe Passwort eingeben.</p><p><a href="https://github.com/settings/tokens/new?scopes=gist&description=Klarivour%20Sync" target="_blank" rel="noopener">1. Schlüssel bei GitHub erstellen ↗</a></p><input id="token" type="password" placeholder="2. Schlüssel (ghp_…)" autocomplete="off"><input id="pass" type="password" placeholder="3. Sync-Passwort (mind. 8 Zeichen)">${btn('link','Verbinden','pri')}<p class="muted" id="sync">${esc(syncState)}</p>`;
 }
 /* Ränge: nach der besten Serie freigeschaltet, gehen nie verloren. Das spätere Belohnungssystem kann hier andocken. */
 const RANKS=[
@@ -228,7 +228,7 @@ settings(){
   ${fold(icon('sync')+'Gerät wechseln',`<p class="muted">Ohne Konto und kostenlos: Datei senden (z. B. per AirDrop) und am anderen Gerät laden. Die Datei ist nicht verschlüsselt, gib sie nur an dich selbst. Dein Code ist nicht enthalten.</p>${btn('sendfile','Datei senden')}${fileInput()}`)}
   ${fold(icon('sync')+'Automatisch synchronisieren (GitHub)',syncForm())}
   ${fold(icon('bell')+'Erinnerung',`<p class="muted">Täglicher Kalendertermin mit dem neutralen Titel „Check-in“.</p><input id="time" type="time" value="20:00">${btn('ics','In den Kalender laden')}`)}
-  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 21</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
+  ${fold(icon('lock')+'Daten',`<p class="muted">App-Version 22</p><p class="muted">Ohne Sync bleibt alles auf diesem Gerät.</p>${btn('export','Sicherung kopieren')}${btn('import','Sicherung einfügen')}${btn('wipe','Alles löschen','ghost')}`)}`;
 }};
 
 function live(){document.querySelectorAll('[data-units]').forEach(e=>{const h=find(e.dataset.units);if(!h)return;const x=Math.floor(age(h)/1000);[x/3600%24,x/60%60,x%60].forEach((v,i)=>e.children[i].firstChild.textContent=String(v|0).padStart(2,'0'))});
@@ -252,7 +252,7 @@ function render(){
 let timer,opened=null,form={};
 let typed='';
 function lockScreen(){
-  if(!/^\d+$/.test(S.pin))return `<h1>Klar</h1>${card('',`<input id="unlock" type="password" placeholder="PIN">${btn('unlock','Öffnen','pri')}${btn('wipe','PIN vergessen: alles löschen','ghost')}`)}`;
+  if(!/^\d+$/.test(S.pin))return `<h1>Klarivour</h1>${card('',`<input id="unlock" type="password" placeholder="PIN">${btn('unlock','Öffnen','pri')}${btn('wipe','PIN vergessen: alles löschen','ghost')}`)}`;
   typed='';const L=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'];
   const key=(n,sub)=>`<button class="key" data-a="key" data-v="${n}" aria-label="${n}">${n}<small>${sub}</small></button>`;
   return `<div class="lock"><h1>Code eingeben</h1><div class="pindots" id="pindots" role="status" aria-label="0 Ziffern eingegeben">${'<i></i>'.repeat(S.pin.length)}</div><div class="pad">${L.map((l,i)=>key(i+1,l||'&nbsp;')).join('')}<span></span>${key(0,'')}<span></span></div><div class="lockfoot">${btn('wipe','Code vergessen','ghost')}${btn('keydel','Löschen','ghost')}</div></div>`;

@@ -61,7 +61,7 @@ function readQa(){if($('#qtried'))qa.tried=$('#qtried').value.trim();if($('#qcha
 function drawAnswers(){layer(`<h1>Meine Antworten</h1><p class="muted">Nur du siehst sie, solange du sie nicht selbst teilst.</p>${questions(qa,'qa')}${btn('qasave','Speichern','pri')}${btn('qashow','Ansehen und teilen')}`)}
 function saveAnswers(){readQa();S.about={at:Date.now(),...qa};touch();save()}
 function summary(){
-  const h=main(),a=S.about,l=['Meine Angaben aus Klar'];
+  const h=main(),a=S.about,l=['Meine Angaben aus Klarivour'];
   if(S.name)l.push('Name: '+S.name);
   if(h)l.push('Ziel: '+h.name,`Stand: ${dayN(days(h))} von ${h.target}`);
   if(whys().length)l.push('Mein Warum: '+whys().join('; '));
@@ -75,12 +75,12 @@ function summary(){
 const fileInput=()=>`<label class="filebtn">Datei auswählen<input id="load" type="file" accept=".json,application/json"></label>`;
 function backup(){const{pin,...d}=S;return JSON.stringify(d)}
 async function sendFile(){
-  const f=new File([backup()],'Klar Sicherung.json',{type:'application/json'});
+  const f=new File([backup()],'Klarivour Sicherung.json',{type:'application/json'});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();toast('Datei gespeichert');
 }
 function loadData(text){
-  let d;try{d=clean(JSON.parse(text))}catch(e){return toast('Das ist keine Klar-Datei')}
+  let d;try{d=clean(JSON.parse(text))}catch(e){return toast('Das ist keine Klarivour-Datei')}
   const empty=!S.habits.length,pin=S.pin;S=merge(S,d,empty);S.pin=pin;save();draft.link=false;render();toast('Daten übernommen');
 }
 document.addEventListener('change',async e=>{if(e.target.id==='load'&&e.target.files[0]){loadData(await e.target.files[0].text());e.target.value=''}});
