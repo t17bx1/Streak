@@ -70,6 +70,17 @@ function saveMood(){
   eve.urge=Math.round(num($('#urge').value));
   S.checkins[eve.k]={mood:eve.mood,urge:eve.urge,tags:eve.tags,at:Date.now()};save();
 }
+let jcal=null;
+function entryCal(){
+  const base=jcal||new Date(jDate+'T12:00'),y=base.getFullYear(),m=base.getMonth(),t=dk();
+  let cells=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<b>${x}</b>`).join('')+'<span class="e"></span>'.repeat((new Date(y,m,1).getDay()+6)%7);
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+    const date=new Date(y,m,n,12),k=dk(date),e=J().days[k],has=e?.mod||S.checkins[k];
+    const cls=[has?'has':'',k===t?'now':'',k===jDate?'sel':''].join(' ').trim();
+    cells+=k>t?`<span class="later">${n}</span>`:`<button class="${cls}" data-a="jopen" data-v="${k}" aria-label="${date.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}${has?', mit Eintrag':''}">${n}<i>${e?.closed?'✓':has?'•':''}</i></button>`;
+  }
+  return card('Frühere Einträge',`<div class="datebar">${btn('jcalm','‹','mini',-1)}<b>${base.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b>${btn('jcalm','›','mini',1)}</div><div class="cal pick">${cells}</div><p class="muted">Tipp einen Tag an. • Eintrag · ✓ abgeschlossen</p>`);
+}
 function reviewPage(d){
   const tm=shift(jDate,1),t=J().days[tm]?.goals||[];
   const c=S.checkins[jDate];
@@ -79,7 +90,7 @@ function reviewPage(d){
   ${card('Was lief nicht gut?',area('bad','Was lief nicht gut','Was nimmst du daraus mit?',d.bad))}
   ${card('Notizen',area('notes','Notizen','Gedanken, Erlebnisse, Erinnerungen',d.notes,4))}
   ${card('Ziele für den nächsten Tag',t.map(g=>`<div class="item"><span>${esc(g.t)}</span>${btn('jdelt','✕','',g.id)}</div>`).join('')+adder('newt','jaddt','Ein Ziel für morgen'))}
-  </div><p class="muted center">Alles wird beim Tippen gespeichert.</p>${fold('Frühere Einträge',Object.keys(J().days).filter(k=>k<=dk()&&J().days[k].mod).sort().reverse().slice(0,30).map(k=>btn('jopen',new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+(J().days[k].closed?' ✓':''),'',k)).join('')||'<p class="muted">Noch keine.</p>')}`;
+  </div><p class="muted center">Alles wird beim Tippen gespeichert.</p>${entryCal()}`;
 }
 const firstDay=()=>Object.keys(J().days).filter(k=>Object.keys(J().days[k].done).length||J().days[k].goals.some(g=>g.done)).sort()[0];
 /* Erledigt-Quote als Linie, je Tag oder je Woche */
@@ -114,7 +125,8 @@ const val=id=>$('#'+id)?.value.trim();
 Object.assign(A,{
 jtab:v=>{jTab=v},
 jday:v=>{const k=shift(jDate,+v);if(k<=dk())jDate=k},
-jopen:v=>{jDate=v;jTab='review';scrollTo(0,0)},
+jopen:v=>{jDate=v;jTab='review';jcal=null;scrollTo(0,0)},
+jcalm:v=>{const b=jcal||new Date(jDate+'T12:00');jcal=new Date(b.getFullYear(),b.getMonth()+ +v,1,12)},
 jedit:()=>{jEdit=!jEdit;renaming=''},
 jren:v=>{renaming=v;setTimeout(()=>$('#ren')?.select())},
 jrenok:()=>{const h=J().habits.find(h=>h.id===renaming),n=val('ren');renaming='';if(h&&n&&n!==h.name){h.name=n;listChanged()}},
@@ -134,6 +146,6 @@ jevening:()=>evening(jDate),
 emood:v=>{eve.urge=Math.round(num($('#urge').value));eve.mood=+v;drawEvening()},
 etag:v=>{eve.urge=Math.round(num($('#urge').value));eve.tags=eve.tags.includes(v)?eve.tags.filter(x=>x!==v):[...eve.tags,v];drawEvening()},
 efinish:()=>{saveMood();const was=day(eve.k).closed;if(was)SFX.save();else{edit(eve.k,d=>d.closed=true);party('night')}toast('Gespeichert');layer('');render()}});
-rerender.push('jrange','jtab','jday','jopen','jedit','jhabit','jgoal','jaddh','jbulk','jren','jrenok','jdelh','jaddg','jdelg','jaddt','jdelt');
+rerender.push('jcalm','jrange','jtab','jday','jopen','jedit','jhabit','jgoal','jaddh','jbulk','jren','jrenok','jdelh','jaddg','jdelg','jaddt','jdelt');
 document.addEventListener('input',e=>{const f=e.target.dataset?.j;if(!f)return;edit(jDate,d=>{if(f.startsWith('thanks'))d.thanks[+f.slice(6)]=e.target.value;else d[f]=e.target.value})});
 document.addEventListener('keydown',e=>{const a=e.target.dataset?.enter;if(a&&e.key==='Enter'){e.preventDefault();A[a]();render();document.getElementById(e.target.id)?.focus()}});

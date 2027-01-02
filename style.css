@@ -332,3 +332,11 @@ body.calm .card{animation:none!important}@keyframes sheen{to{background-position
 h2.sec{margin:18px 4px 8px}#app>.seg{margin-bottom:12px}
 @media(max-width:360px){.head h1{font-size:1.5rem}.ranks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hap{position:absolute;inset:0;border-radius:inherit;margin:0;padding:0;z-index:2;cursor:pointer}.hap input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;min-height:0;padding:0}
+.cal.pick button{margin:0;padding:6px 0 2px;min-height:42px;border-radius:10px;font-size:.75rem;font-weight:500;box-shadow:none;display:block;width:auto}
+.cal.pick button i{display:block;font-style:normal;height:1em;line-height:1}
+.cal.pick button.has{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 20%,transparent));font-weight:700}
+.cal.pick button.sel{outline:2px solid var(--a4)}.cal.pick .later{opacity:.35}
+.chal button.claim.short{opacity:.5}
+/* Eigene Belohnung: Name und ✕ oben, Einlösen darunter über die ganze Breite */
+.chal.reward{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.chal.reward>div{grid-column:1;grid-row:1;min-width:0}.chal.reward>.mini{grid-column:2;grid-row:1;margin:0}.chal.reward>.claim{grid-column:1/-1;grid-row:2;width:100%;margin:0}
