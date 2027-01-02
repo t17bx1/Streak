@@ -49,7 +49,7 @@ document.addEventListener('keydown',e=>{const g=e.target.closest?.('.grip');if(!
 function dayPage(d){
   const hs=J().habits,task=S.opt.task,total=hs.length+d.goals.length+(task?1:0),n=hs.filter(h=>d.done[h.id]).length+d.goals.filter(g=>g.done).length+(task&&d.done.daily?1:0);
   const next=hs.find(h=>!d.done[h.id])?.name||d.goals.find(g=>!g.done)?.t||(task&&!d.done.daily?taskFor(jDate):'');
-  return `<section class="card hero"><h2>Dein Fortschritt</h2><b class="count">${n} von ${total} erledigt</b><div class="bar"><i style="width:${total?n/total*100:0}%"></i></div><p class="muted">${!total?'Leg unten deine erste Gewohnheit an.':next?'Als Nächstes: '+esc(next):'Alles erledigt. Stark!'}</p></section>
+  return `<section class="card hero"><h2>Dein Fortschritt</h2><b class="count">${n} von ${total} erledigt</b><div class="bar"><i style="width:${total?n/total*100:0}%"></i></div><p class="muted">${!total?'Leg unten deine erste Gewohnheit an.':next?'Als Nächstes: '+esc(next):'Alles erledigt. Gut gemacht.'}</p></section>
   <div class="cols">
   ${card(icon('check')+' Gewohnheiten',(jEdit?`<div id="sortlist">${hs.map(editRow).join('')}</div>${hs.length>1?'<p class="muted">Zum Verschieben am Griff ziehen.</p>':''}`:hs.map(h=>check(d.done[h.id],'jhabit',h.id,h.name)).join(''))
     +(jEdit||!hs.length?adder('newh','jaddh','Gewohnheit hinzufügen')+`<details class="addr"><summary>Ganze Liste einfügen</summary><textarea id="bulk" rows="4" placeholder="Eine Gewohnheit pro Zeile" aria-label="Liste"></textarea>${btn('jbulk','Liste übernehmen')}</details>`:'')

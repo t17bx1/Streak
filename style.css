@@ -331,7 +331,7 @@ body.calm .card{animation:none!important}@keyframes sheen{to{background-position
 .hbtns{display:flex;align-items:center;gap:8px}.hbtns .timechip,.hbtns .profile{margin:0}.profile .ic{width:22px;height:22px}
 h2.sec{margin:18px 4px 8px}#app>.seg{margin-bottom:12px}
 @media(max-width:360px){.head h1{font-size:1.5rem}.ranks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.hap{position:absolute;inset:0;border-radius:inherit;margin:0;padding:0;z-index:2;cursor:pointer}.hap input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;min-height:0;padding:0}
+.hap{position:absolute;inset:0;border-radius:inherit;margin:0;padding:0;cursor:pointer}.hap input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;min-height:0;padding:0}
 .cal.pick button{margin:0;padding:6px 0 2px;min-height:42px;border-radius:10px;font-size:.75rem;font-weight:500;box-shadow:none;display:block;width:auto}
 .cal.pick button i{display:block;font-style:normal;height:1em;line-height:1}
 .cal.pick button.has{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 20%,transparent));font-weight:700}
@@ -340,3 +340,5 @@ h2.sec{margin:18px 4px 8px}#app>.seg{margin-bottom:12px}
 /* Eigene Belohnung: Name und ✕ oben, Einlösen darunter über die ganze Breite */
 .chal.reward{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .chal.reward>div{grid-column:1;grid-row:1;min-width:0}.chal.reward>.mini{grid-column:2;grid-row:1;margin:0}.chal.reward>.claim{grid-column:1/-1;grid-row:2;width:100%;margin:0}
+.legal button.link::after{display:none}.legal{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:8px 0}.legal button.link{width:auto;margin:0;padding:8px 2px;background:none;border:0;box-shadow:none;color:var(--a4);text-decoration:underline;font-size:.85rem;font-weight:500}
+nav{z-index:3}

@@ -55,7 +55,7 @@ function fx(html,cls){
   el.addEventListener('click',()=>el.remove());return el;
 }
 function rankMoment(r){
-  fx(`<div class="rays" style="--c:${r[2]}"></div>${emblem(r,true,'huge')}<small>Neuer Rang</small><h1>${r[1]}</h1><p>${r[0]} ${r[0]===1?'Tag':'Tage'} durchgezogen.</p><em>Antippen zum Weiter</em>`,'win');party('rank');
+  fx(`<div class="rays" style="--c:${r[2]}"></div>${emblem(r,true,'huge')}<small>Neuer Rang</small><h1>${r[1]}</h1><p>${r[0]} ${r[0]===1?'Tag':'Tage'} durchgezogen.</p><em>Zum Fortfahren antippen</em>`,'win');party('rank');
 }
 function checkRank(){
   if(locked||!$('#layer').hidden||document.hidden||!S.habits.length||document.querySelector('.fx'))return;
@@ -68,7 +68,7 @@ function checkPerfect(){
   const d=day(t),hs=J().habits,total=hs.length+d.goals.length;
   if(!total||!hs.every(h=>d.done[h.id])||!d.goals.every(g=>g.done)||(S.opt.task&&!d.done.daily))return;
   S.claimed['perfect:'+t]=10;save();
-  fx(`<div class="rays" style="--c:#2dd4bf"></div><div class="bigcheck">✓</div><h1>Alles geschafft!</h1><p>Perfekter Tag · +10 ⭐</p><em>Antippen zum Weiter</em>`,'win');party('rank');
+  fx(`<div class="rays" style="--c:#2dd4bf"></div><div class="bigcheck">✓</div><h1>Alles erledigt</h1><p>Perfekter Tag · +10 ⭐</p><em>Zum Fortfahren antippen</em>`,'win');party('rank');
 }
 
 /* ---------- Eigene Belohnungen ---------- */
@@ -93,7 +93,7 @@ kin:v=>{const h=find(opened),m=member(familySeed(h),+v),b=document.querySelector
 addreward:()=>{const name=$('#rname').value.trim(),cost=Math.round(num($('#rcost').value));if(!name||cost<10)return toast('Name und mindestens 10 Sterne');S.rewards.push({id:uid(),name,cost});touch();save()},
 delreward:v=>{if(confirm('Belohnung löschen?')){S.rewards=S.rewards.filter(r=>r.id!==v);touch();save()}},
 redeem:v=>{const r=S.rewards.find(r=>r.id===v);if(!r)return;if(balance()<r.cost)return toast(`Dir fehlen noch ${r.cost-balance()} Sterne`);if(!confirm(`„${r.name}“ für ${r.cost} Sterne einlösen?`))return;S.spent[uid()]=r.cost;save();if(!$('#layer').hidden)shop();
-  fx(`<div class="rays" style="--c:#fbbf24"></div><div class="bigcheck">🎁</div><small>Verdient</small><h1>${esc(r.name)}</h1><p>Hol sie dir. Du hast sie dir erarbeitet.</p><em>Antippen zum Weiter</em>`,'win');party('rank')},
+  fx(`<div class="rays" style="--c:#fbbf24"></div><div class="bigcheck">🎁</div><small>Verdient</small><h1>${esc(r.name)}</h1><p>Gönn sie dir. Du hast sie dir erarbeitet.</p><em>Zum Fortfahren antippen</em>`,'win');party('rank')},
 showrank:v=>{const r=RANKS.find(r=>r[0]===+v);if(r)rankMoment(r)}});
 rerender.push('addreward','delreward','redeem');
 Object.assign(SOUND,{kin:'kin',addreward:'save',delreward:'remove',redeem:'',showrank:''});

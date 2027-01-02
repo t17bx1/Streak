@@ -34,15 +34,15 @@ function setCheck(id,key,val){
   const streakBefore=days(h),seed=familySeed(h);
   if(val===undefined)delete h.checks[key];else h.checks[key]=val;
   h.mod=Date.now();save();
-  if(val===1){SFX.win();toast('Stark. Das zählt.')}
-  else if(val===0){if(streakBefore)blowAway(seed,streakBefore);else SFX.again();toast('Ehrlich abgehakt. Morgen neu.')}
+  if(val===1){SFX.win();toast('Sehr gut. Das zählt.')}
+  else if(val===0){if(streakBefore)blowAway(seed,streakBefore);else SFX.again();toast('Ehrlich eingetragen. Morgen beginnt ein neuer Versuch.')}
 }
 
 /* ---------- Early Access (soll später wieder raus: EARLY auf null setzen) ---------- */
 const EARLY='284f75bc89c56736';
 const pwHash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const allowed=()=>{if(!EARLY)return true;try{return localStorage.getItem('klar-access')===EARLY}catch(e){return false}};
-const gate=()=>`<div class="ob gate"><div class="obbody"><div class="lockbig">🔑</div><span class="badge">Early Access</span><h1>Du bist früh dran.</h1><p class="muted">Klarivour ist noch in der Testphase. Gib das Passwort ein, das du bekommen hast.</p><input id="access" type="password" placeholder="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" data-enter="enter"></div>${btn('enter','Los geht\'s','pri')}</div>`;
+const gate=()=>`<div class="ob gate"><div class="obbody"><div class="lockbig">🔑</div><span class="badge">Early Access</span><h1>Willkommen zum frühen Zugang</h1><p class="muted">Klarivour ist noch in der Testphase. Gib das Passwort ein, das du bekommen hast.</p><input id="access" type="password" placeholder="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" data-enter="enter"></div>${btn('enter','Weiter','pri')}</div>`;
 async function enter(){
   const v=$('#access').value.trim();
   tone(1,.001,0);/* Ton noch während des Antippens wecken */
@@ -53,7 +53,7 @@ async function enter(){
 
 /* ---------- Alles löschen ---------- */
 function askWipe(){
-  layer(`<div class="center"><div class="trophy">🗑️</div><h1>Bist du dir sicher?</h1><p class="muted">Ziele, Journal, Verlauf und Belohnungen auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</p></div><label class="tick"><input type="checkbox" id="sure"><span>Ja, ich will alles löschen</span></label>${cfg&&!locked?'<label class="tick"><input type="checkbox" id="wipecloud"><span>Auch die Online-Kopie löschen</span></label>':''}<button class="danger" id="wipego" data-a="wipeyes" disabled>Endgültig löschen</button>${btn('close','Abbrechen','ghost')}`);
+  layer(`<div class="center"><div class="trophy">🗑️</div><h1>Bist du sicher?</h1><p class="muted">Ziele, Journal, Verlauf und Belohnungen auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</p></div><label class="tick"><input type="checkbox" id="sure"><span>Ja, ich will alles löschen</span></label>${cfg&&!locked?'<label class="tick"><input type="checkbox" id="wipecloud"><span>Auch die Online-Kopie löschen</span></label>':''}<button class="danger" id="wipego" data-a="wipeyes" disabled>Endgültig löschen</button>${btn('close','Abbrechen','ghost')}`);
 }
 async function wipeAll(){
   if(!$('#sure').checked)return;

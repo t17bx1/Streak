@@ -34,7 +34,7 @@ function feed(){
   if(h&&RANKS.some(r=>r[0]===d))out.push(['🛡️','Neuer Rang: '+rankOf(d)[1],'Heute erreicht','wins']);
   else if(nextRank(d)&&nextRank(d)[0]-d<=2)out.push(['⏳','Bald: '+nextRank(d)[1],'Noch '+(nextRank(d)[0]-d===1?'1 Tag':'2 Tage'),'wins']);
   const y=J().days[shift(t,-1)],hs=J().habits;
-  if(y&&hs.length){const n=hs.filter(x=>y.done[x.id]).length;if(n)out.push(['✅',`Gestern ${n} von ${hs.length} Gewohnheiten`,n===hs.length?'Alles geschafft. Stark.':'Heute geht noch mehr.','journal'])}
+  if(y&&hs.length){const n=hs.filter(x=>y.done[x.id]).length;if(n)out.push(['✅',`Gestern ${n} von ${hs.length} Gewohnheiten`,n===hs.length?'Alles geschafft. Gut gemacht.':'Heute geht noch mehr.','journal'])}
   const waves=S.sos.filter(e=>Date.now()-e.at<7*DAY).length;
   if(waves)out.push(['🌊',waves===1?'1 Welle überstanden':waves+' Wellen überstanden','In den letzten 7 Tagen','stats']);
   const min=S.opt.saved&&timeGoal(main())?savedMinutes():0;if(min>=60)out.push(['⌛',duration(min)+' gespart','Zeit, die jetzt dir gehört','home']);

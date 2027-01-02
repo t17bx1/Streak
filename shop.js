@@ -10,7 +10,7 @@ const chosen=c=>UNLOCKS[c].list.find(i=>i[0]===S.opt[c])||UNLOCKS[c].list[0];
 const buddy=()=>S.opt.buddy?`<span class="buddy" aria-hidden="true"><span>${chosen('buddy')[3]}</span></span>`:'';
 function nextUnlock(){
   const have=balance(),open=Object.entries(UNLOCKS).flatMap(([c,g])=>g.list.filter(i=>!owned(c,i[0],i[2])).map(i=>[c,...i])).sort((a,b)=>a[3]-b[3]);
-  if(!open.length)return'Alles freigeschaltet. Stark!';
+  if(!open.length)return'Alles freigeschaltet. Gut gemacht.';
   const[c,,name,price]=open[0];
   return have>=price?`Du kannst dir jetzt „${name}“ (${UNLOCKS[c].title}) holen.`:`Noch ${price-have} ⭐ bis „${name}“ (${UNLOCKS[c].title}).`;
 }

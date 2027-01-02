@@ -89,7 +89,7 @@ const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</s
 const btn=(a,label,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const card=(h,body,cls='')=>`<section class="card ${cls}">${h?`<h2>${h}</h2>`:''}${body}</section>`;
 const fold=(h,body)=>`<details class="card"><summary>${h}</summary>${body}</details>`;
-const VERSION=31;
+const VERSION=32;
 const MAIL='dackowcl@gmail.com';
 const mailLink=()=>`<a class="pri mail" data-a="mail" href="mailto:${MAIL}?subject=${encodeURIComponent(`Klarivour Feedback (Version ${VERSION})`)}">✉️ E-Mail verfassen</a><p class="muted center">${MAIL}</p>`;
 const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
@@ -153,7 +153,7 @@ home(){
   const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d);return `<button data-a="openday" data-v="${k}" aria-label="${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})} im Journal öffnen" class="${S.pledges[k]?'done':''}${k===t?' today':''}">${d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}<i>${S.pledges[k]?'✓':d.getDate()}</i></button>`}).join('');
   return `<div class="bhead head"><h1>Startseite</h1><div class="hbtns">${S.opt.saved&&timeGoal(main())?`<button class="timechip" data-a="timesheet" aria-label="Gesparte Zeit: ${duration(savedMinutes())}, ändern">⌛ <b>${duration(savedMinutes())}</b></button>`:''}<button class="mini gear profile" data-a="go" data-v="me" aria-label="Ich: Warum, Pläne, Einstellungen">${icon('user')}</button></div></div><div class="week">${week}</div>
   ${main()?hero(main()):card('',btn('add','Timer starten','pri'))}
-  ${main()&&days(main())>=main().target?`<section class="card reached"><i>🏆</i><h2>Stark! Du bist schon so weit gekommen.</h2><p class="muted">${dayN(main().target)} sind geschafft. Setz dir ein neues Ziel.</p>${btn('goalsheet','Neues Ziel setzen','pri')}</section>`:''}
+  ${main()&&days(main())>=main().target?`<section class="card reached"><i>🏆</i><h2>Du hast dein Ziel erreicht.</h2><p class="muted">${dayN(main().target)} sind geschafft. Setz dir ein neues Ziel.</p>${btn('goalsheet','Neues Ziel setzen','pri')}</section>`:''}
   ${reviewDue()?`<button class="due" data-a="week"><span>📅</span><div><b>Dein Wochenrückblick ist da</b><small>2 Minuten, dann ein Vorsatz</small></div></button>`:''}
   <h2 class="sec">Heute für dich</h2>
   ${S.pledges[t]?card('',`<b>✓ ${S.name?esc(S.name)+', dein':'Dein'} Versprechen steht.</b><p class="muted">Ein Moment nach dem anderen.</p>`,'done'):card('',`<b>Dein Versprechen</b><p class="muted">„Heute bleibe ich bei meinem Ziel.“</p>${btn('pledgeview','Ich verspreche es mir','pri')}`)}
@@ -191,7 +191,8 @@ wins(){
 me(){
   return `<div class="bhead"><h1>Ich</h1><button class="mini gear" data-a="go" data-v="settings" aria-label="Einstellungen">⚙️</button></div>
   ${whyCard(true)}
-  ${card('Gib uns Feedback',`<p class="muted">Die App ist noch in der Testphase. Schreib mir, was nervt, fehlt oder besser sein könnte.</p>${mailLink()}`)}
+  ${card('Dein Feedback',`<p class="muted">Die App befindet sich noch in der Testphase. Schreib mir, was dich stört, was dir fehlt oder was besser sein könnte.</p>${mailLink()}`)}
+  ${legalLinks()}
   ${card('Wenn–dann-Pläne',`<p class="muted">Entscheide jetzt, was du im schweren Moment tust.</p>${S.plans.map((p,i)=>`<div class="item"><span>Wenn <b>${esc(p.t)}</b>, dann ${esc(p.plan)}</span>${btn('delplan','✕','',i)}</div>`).join('')}<input id="pt" list="trig" placeholder="Wenn … (z. B. Langeweile)"><datalist id="trig">${TRIG.map(t=>`<option value="${t}">`).join('')}</datalist><input id="pp" placeholder="… dann mache ich">${btn('addplan','Plan hinzufügen')}`)}`;
 },
 settings(){
@@ -306,15 +307,15 @@ const HELP=[
   ['🌙','Früh ins Bett','Ist es spät? Handy raus aus dem Zimmer, Licht aus, morgen neu.'],
   ['🌬️','Ruhig atmen','4 Sekunden ein, 6 Sekunden aus.',120]];
 const BREATHE=HELP.length-1;
-const ROUTINE=[['🚪','Steh auf','Raus aus dem Zimmer oder ans offene Fenster.',20],['💪','15 Liegestütze','Oder Kniebeugen. Gib alles.',45],['🧊','Kaltes Wasser','Ins Gesicht und über die Handgelenke.',30],['🌬️','Atme','4 Sekunden ein, 6 Sekunden aus.',60]];
+const ROUTINE=[['🚪','Steh auf','Raus aus dem Zimmer oder ans offene Fenster.',20],['💪','15 Liegestütze','Alternativ Kniebeugen. Gib dein Bestes.',45],['🧊','Kaltes Wasser','Ins Gesicht und über die Handgelenke.',30],['🌬️','Atme','4 Sekunden ein, 6 Sekunden aus.',60]];
 let bag=[],lastAct=-1,rstep=0;
 /* Zufall ohne Wiederholung, bis alle einmal dran waren */
 function draw(){if(!bag.length)bag=HELP.map((_,i)=>i).filter(i=>i!==lastAct);return bag.splice(Math.random()*bag.length|0,1)[0]}
 function pause(){
   const plan=S.plans[Math.floor(Math.random()*S.plans.length)],h=main(),d=h?days(h):0,n=nextRank(d)?.[0],won=S.sos.length;
-  layer(`<h1 class="center">Stopp. Atme kurz.</h1><p class="center muted">Der Drang ist eine Welle, sie geht vorbei.</p>
-  <button class="sosbig" data-a="routine"><b>Sofort-Programm</b><small>4 Schritte · unter 3 Minuten · einfach folgen</small></button>
-  <div class="row">${btn('random','🎲 Zufall')}${btn('act','🌬️ Atmen','',BREATHE)}</div>
+  layer(`<h1 class="center">Halt kurz inne und atme.</h1><p class="center muted">Der Drang kommt in Wellen und lässt wieder nach.</p>
+  <button class="sosbig" data-a="routine"><b>Sofort-Programm</b><small>4 Schritte, unter 3 Minuten</small></button>
+  <div class="row">${btn('random','🎲 Quest')}${btn('act','🌬️ Atmen','',BREATHE)}</div>
   ${h?`<section class="stake"><p>Das steht auf dem Spiel</p><b><i>🔥</i>${d} ${d===1?'Tag':'Tage'}</b>${n?`<div class="bar"><i style="width:${Math.min(100,age(h)/DAY/n*100)}%"></i></div><small>${toRank(d)}</small>`:''}${won?`<small>🌊 ${won} ${won===1?'Welle':'Wellen'} schon überstanden</small>`:''}</section>`:''}
   ${S.motivation?whyCard(false):''}${plan?card('Dein Plan',`<p>Wenn <b>${esc(plan.t)}</b>, dann ${esc(plan.plan)}</p>`):''}`);
 }
@@ -325,7 +326,7 @@ function countdown(sec,end){
 const dial=icon=>`<div class="count-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" stroke-dasharray="${2*Math.PI*54}"/></svg><div><span>${icon}</span><b id="clock"></b></div></div>`;
 function act(k){
   lastAct=k;const[i,t,text,sec]=HELP[k];
-  layer(`<div class="center">${sec?dial(i):`<div class="bigicon">${i}</div>`}<h1>${t}</h1><p class="muted">${text}</p></div>${btn('rate','Gemacht','pri',k)}${btn('random','Etwas anderes')}${btn('sos','Zurück','ghost')}`);
+  layer(`<div class="center">${sec?dial(i):`<div class="bigicon">${i}</div>`}<h1>${t}</h1><p class="muted">${text}</p></div>${btn('rate','Gemacht','pri',k)}${btn('random','Anderer Vorschlag')}${btn('sos','Zurück','ghost')}`);
   if(sec)countdown(sec,win);
 }
 function routine(n){
@@ -333,7 +334,7 @@ function routine(n){
   layer(`<div class="dots">${ROUTINE.map((_,x)=>`<i class="${x<=n?'on':''}"></i>`).join('')}</div><div class="center">${dial(i)}<h1>${t}</h1><p class="muted">${text}</p></div>${btn('rnext',n<ROUTINE.length-1?'Weiter':'Fertig','pri')}`);
   countdown(sec,()=>{win();$('[data-a=rnext]')?.classList.add('ready')});
 }
-const rate=k=>layer(`<div class="center"><div class="bigicon">🌊</div><h1>Wie ist der Drang jetzt?</h1></div>${btn('result','😌 Weg','pri',k+'|2')}${btn('result','🙂 Schwächer','',k+'|1')}${btn('result','😣 Noch stark','',k+'|0')}`);
+const rate=k=>layer(`<div class="center"><div class="bigicon">🌊</div><h1>Wie ist der Drang jetzt?</h1></div>${btn('result','😌 Verschwunden','pri',k+'|2')}${btn('result','🙂 Schwächer','',k+'|1')}${btn('result','😣 Noch stark','',k+'|0')}`);
 const A={
 toggle:v=>{S.opt[v]=!S.opt[v];touch();save()},
 opt:v=>{const[k,x]=v.split('|');S.opt[k]=+x;touch();save()},
@@ -353,8 +354,8 @@ routine:()=>routine(0),
 rnext:()=>rstep<ROUTINE.length-1?routine(rstep+1):rate(-1),
 rate:v=>rate(+v),
 result:v=>{const[k,r]=v.split('|').map(Number);
-  if(!r){toast('Bleib dran. Probier noch etwas.');return pause()}
-  S.sos.push({at:Date.now(),act:k,after:r});save();layer('');party();toast('Stark. Du hast die Welle geschafft.');render()},
+  if(!r){toast('Bleib dran und probiere noch etwas anderes.');return pause()}
+  S.sos.push({at:Date.now(),act:k,after:r});save();layer('');party();toast('Gut gemacht. Du hast die Welle überstanden.');render()},
 random:()=>act(draw()),
 act:v=>act(+v),
 open:detail,
@@ -366,7 +367,7 @@ savehabit:()=>{readEditor();if(!form.name)return toast('Gib dem Timer einen Name
   if(old&&old.mode!=='daily'&&h.mode==='daily')for(let n=1;n<=Math.min(days(old),400);n++)h.checks[back(n+(h.ask==='yesterday'?0:0))]=1;if(i<0)S.habits.push(h);else S.habits[i]=h;save();layer('');win()},
 del:()=>{const h=find(opened);if(confirm('„'+h.name+'“ wirklich löschen?')){S.habits=S.habits.filter(x=>x!==h);S.gone.push(h.id);render.skip=true;save();layer('')}},
 addmark:()=>{const n=Math.floor(num($('#mark').value));if(n>0&&!S.marks.includes(n))S.marks.push(n);touch();save();detail(opened)},
-back:()=>layer(`<h1>Gut, dass du ehrlich bist.</h1><p class="muted">Dein Bestwert und dein Verlauf bleiben. Eine Versuchung allein zählt nicht.</p><textarea id="what" rows="3" placeholder="Was war los? (freiwillig)"></textarea>${btn('logback','Eintragen und neu starten','pri')}`),
+back:()=>layer(`<h1>Gut, dass du ehrlich bist</h1><p class="muted">Dein Bestwert und dein Verlauf bleiben. Eine Versuchung allein zählt nicht.</p><textarea id="what" rows="3" placeholder="Was war los? (freiwillig)"></textarea>${btn('logback','Eintragen und neu starten','pri')}`),
 logback:()=>{const h=find(opened);h.history.push({at:Date.now(),ms:age(h),what:$('#what').value.trim()});h.start=h.mod=Date.now();save();layer('');SFX.again();toast('Neuer Anlauf. Du weißt jetzt mehr als vorher.')},
 sos:pause,
 close:()=>layer(''),

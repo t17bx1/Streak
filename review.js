@@ -7,7 +7,7 @@ const rcEntry=()=>find(rc.id)?.history.find(e=>e.at===rc.at);
 function drawReflect(){
   const e=rcEntry();if(!e)return layer('');
   const cond=RQ.map(([k])=>e[k]).filter(Boolean).join(' · ');
-  layer(`<h1>Kurz daraus lernen</h1><p class="muted">Neuer Anlauf läuft schon. Drei Tipper, dann weißt du beim nächsten Mal mehr.</p>${RQ.map(([k,q,opts])=>`<h2 class="sec">${q}</h2><div class="chips">${opts.map(o=>btn('rcpick',o,'chip'+(e[k]===o?' on':''),k+'|'+o)).join('')}</div>`).join('')}
+  layer(`<h1>Kurz daraus lernen</h1><p class="muted">Neuer Anlauf läuft schon. Drei kurze Angaben helfen dir beim nächsten Mal.</p>${RQ.map(([k,q,opts])=>`<h2 class="sec">${q}</h2><div class="chips">${opts.map(o=>btn('rcpick',o,'chip'+(e[k]===o?' on':''),k+'|'+o)).join('')}</div>`).join('')}
   ${cond?`<h2 class="sec">Dein Plan dagegen</h2><p class="muted">Wenn <b>${esc(cond)}</b>, dann … (antippen)</p>${ACTIONS.map(a=>btn('rcplan',a,rc.plan===a?'on':'',a)).join('')}`:''}
   ${btn('rcdone',rc.plan?'Fertig':'Ohne Plan fertig',rc.plan?'pri':'ghost')}`);
 }

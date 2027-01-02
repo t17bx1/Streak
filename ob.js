@@ -13,7 +13,7 @@ const draftWhys=()=>draft.why.split('\n').filter(Boolean);
 function preview(){
   if(draft.r.mode==='daily')return 'Jeder abgehakte Tag zählt. Ein „Nein“ startet die Serie neu.';
   const s=draftStart(),d=Math.floor((Date.now()-s)/DAY),t=draftTarget();
-  if(step===3)return draft.since==="date"&&!draft.date?'Wähl oben das Datum aus.':`Dein Timer steht dann bei <b>${d===1?"1 Tag":d+" Tagen"}</b>.`;
+  if(step===3)return draft.since==="date"&&!draft.date?'Wähle oben das Datum aus.':`Dein Timer steht dann bei <b>${d===1?"1 Tag":d+" Tagen"}</b>.`;
   return d>=t?`Die <b>${dayN(t)}</b> hast du schon geschafft. Wähl ein höheres Ziel.`:`Geschafft am <b>${nice(s+t*DAY)}</b>. Noch ${dayN(t-d)}.`;
 }
 const opts=(a,list,on)=>`<div class="chips">${list.map(([v,t])=>btn(a,t,'chip'+(on(v)?' on':''),v)).join('')}</div>`;
@@ -22,31 +22,32 @@ function onboarding(){
   if(draft.link)return `<div class="ob"><h1>Deine Daten holen</h1><div class="obbody">${card('Aus einer Datei',`<p class="muted">Am alten Gerät: Einstellungen → Gerät wechseln → Datei senden.</p>${fileInput()}`)}${fold('Mit GitHub-Schlüssel synchronisieren',syncForm())}</div>${btn('linkview','Zurück','ghost')}</div>`;
   const w=draftWhys();
   const pages=[
-    ['Werde jeden Tag besser.','Ein Tag nach dem anderen. Deine kleine Crew feiert jeden davon mit.',`${showcase()}<div class="feats"><div><i>🔥</i><span><b>Tage zählen</b></span></div><div><i>📖</i><span><b>Journal</b></span></div><div><i>⚡</i><span><b>Notfall-Knopf</b></span></div></div>`],
+    ['Werde jeden Tag besser.','Ein Tag nach dem anderen. Klarivour begleitet dich dabei.',`${showcase()}<div class="feats"><div><i>🔥</i><span><b>Tage zählen</b></span></div><div><i>📖</i><span><b>Journal</b></span></div><div><i>⚡</i><span><b>Notfall-Knopf</b></span></div></div>`],
     ['Wie heißt du?','Mit deinem Namen unterschreibst du dein tägliches Versprechen. Freiwillig.',`<input id="obname" placeholder="Dein Vorname" value="${esc(draft.name)}" autocomplete="given-name" data-enter="next">`],
-    ['Woran willst du arbeiten?','Wähl dein wichtigstes Ziel.',PRESETS.slice().sort((a,b)=>GOALS.indexOf(a[1])-GOALS.indexOf(b[1])).map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
+    ['Woran willst du arbeiten?','Wähle dein wichtigstes Ziel.',PRESETS.slice().sort((a,b)=>GOALS.indexOf(a[1])-GOALS.indexOf(b[1])).map(([i,n])=>btn('pick',`<em>${i}</em>${n}`,'opt'+(draft.picks.includes(n)?' on':''),n)).join('')+`<input id="own" placeholder="Eigenes Ziel" value="${esc(draft.own)}">`],
     [draft.r.mode==='daily'?'So hakst du ab':'Wie wird gezählt?','Welche Option passt besser zu deinem Ziel? Du kannst es später ändern.',`${ruleFields(draft.r,draftName(),'r')}${draft.r.mode==='daily'?'':`<p class="q">Wie lange machst du das schon?</p>${[['today','🌱','Ich fange heute an'],['yesterday','🌤️','Seit gestern'],['date','📅','Schon länger']].map(([v,i,t])=>btn('since',`<em>${i}</em>${t}`,'opt'+(draft.since===v?' on':''),v)).join('')}${draft.since==='date'?`<p class="muted">Dein erster Tag:</p><input id="date" type="date" max="${dk()}" value="${draft.date}">`:''}<p class="prev" id="obprev">${preview()}</p>`}`],
     [draft.r.mode==='daily'?'Wie viele Tage in Folge?':'Wie lange willst du durchhalten?','Das ist dein erstes Ziel. Du kannst es später ändern.',`<div class="goals">${[[7,'Eine Woche'],[30,'Ein Monat'],[90,'Drei Monate'],[365,'Ein Jahr']].map(([n,t])=>btn('target',`<b>${n}</b><small>Tage · ${t}</small>`,!draft.custom&&draft.target===n?'on':'',n)).join('')}</div><input id="custom" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl, z. B. 5" value="${esc(draft.custom)}"><p class="prev" id="obprev">${preview()}</p>`],
     ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`${w.map((t,i)=>`<div class="task"><i class="nr">${i+1}</i><span>${esc(t)}</span><button class="mini" data-a="obwhydel" data-v="${i}" aria-label="Grund ${i+1} löschen">✕</button></div>`).join('')}${adder('obwhy','obwhyadd',w.length?'Noch ein Grund':'Dein erster Grund')}${opts('obwhychip',WHY.filter(x=>!w.includes(x)).map(x=>[x,x]),()=>false)}`],
-    ['Noch kurz drei Fragen','Freiwillig. Deine Antworten bleiben bei dir, außer du schickst sie selbst jemandem.',questions(draft,'ob')],
-    ['Noch eine Bitte','Klarivour befindet sich noch in der Testphase.',`${card('',`<p>Ich freue mich, wenn du mir eine E-Mail mit Verbesserungen schickst: was dir gefällt, was nervt und was dir fehlt.</p>${mailLink()}`)}`]];
+    ['Drei kurze Fragen','Freiwillig. Deine Antworten bleiben bei dir, außer du schickst sie selbst jemandem.',questions(draft,'ob')],
+    ['Zum Schluss','Klarivour befindet sich noch in der Testphase.',`${card('',`<p>Ich freue mich über deine Rückmeldung per E-Mail: was dir gefällt, was dich stört und was dir fehlt.</p>${mailLink()}`)}${agreeBox()}`]];
   const [h,sub,body]=pages[step];
-  return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===pages.length-1?'Starten':step?'Weiter':'Los geht\'s','pri')}${step?btn('prev','Zurück','ghost'):btn('linkview','Ich habe schon Daten auf einem anderen Gerät','ghost')}</div>`;
+  return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===pages.length-1?'Starten':step?'Weiter':'Beginnen','pri')}${step?btn('prev','Zurück','ghost'):btn('linkview','Ich habe schon Daten auf einem anderen Gerät','ghost')}</div>`;
 }
 function questions(q,where){
   return `<p class="q">Wann wird es am häufigsten schwierig?</p>${opts(where+'hard',HARD.map(x=>[x,x]),v=>q.hard.includes(v))}<p class="q">Was hast du schon probiert?</p><textarea id="qtried" aria-label="Was hast du schon probiert?" rows="2" placeholder="z. B. Bildschirmzeit, Handy weglegen">${esc(q.tried)}</textarea><p class="q">Was soll in drei Monaten anders sein?</p><textarea id="qchange" aria-label="Was soll anders sein?" rows="2" placeholder="z. B. besser schlafen">${esc(q.change)}</textarea><p class="q">Wie wichtig ist dir das?</p>${opts(where+'weight',WEIGHT.map(x=>[x,x]),v=>q.weight===v)}`;
 }
 function readOb(){
   const g=(id,k)=>{if($('#'+id))draft[k]=$('#'+id).value.trim()};
-  g('obname','name');g('own','own');g('date','date');g('custom','custom');g('qtried','tried');g('qchange','change');readRule(draft.r);
+  g('obname','name');g('own','own');g('date','date');g('custom','custom');g('qtried','tried');g('qchange','change');readRule(draft.r);if($('#agree'))draft.agree=$('#agree').checked;
 }
 function addObWhy(t){t=t.trim();if(t&&!draftWhys().includes(t))draft.why=[...draftWhys(),t].join('\n')}
 function obNext(){
   const left=$('#obwhy')?.value||'';readOb();addObWhy(left);
-  if(step===2&&!draft.picks.length&&!draft.own)return toast('Wähl ein Ziel');
+  if(step===2&&!draft.picks.length&&!draft.own)return toast('Bitte wähle ein Ziel');
   if(step===2&&draft.rfor!==draftName()){draft.rfor=draftName();draft.r=newRule(draftName())}
-  if(step===3&&draft.r.mode!=='daily'&&draft.since==='date'&&!draft.date)return toast('Wähl das Datum aus');
+  if(step===3&&draft.r.mode!=='daily'&&draft.since==='date'&&!draft.date)return toast('Bitte wähle das Datum');
   if(step<7){step++;return}
+  if(!draft.agree)return toast('Bitte bestätige die Nutzungsbedingungen');
   let list=PRESETS.filter(p=>draft.picks.includes(p[1]));if(draft.own)list=[['🎯',draft.own]];
   const target=draftTarget();
   S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,target,mod:Date.now(),...ruleOf(draft.r,n),start:draft.r.mode==='daily'?Date.now():draftStart()}));
@@ -110,7 +111,7 @@ addEventListener('DOMContentLoaded',()=>{
     if(i!==drag.i){drag.i=i;nav.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('hover',n===i))}
   };
   nav.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;drag={id:e.pointerId,x0:e.clientX,x:e.clientX,on:false,i:tabIndex()}});
-  nav.addEventListener('pointermove',e=>{
+  addEventListener('pointermove',e=>{
     if(!drag||e.pointerId!==drag.id)return;
     drag.x=e.clientX;
     if(!drag.on){if(Math.abs(e.clientX-drag.x0)<10)return;drag.on=true;drag.r=nav.getBoundingClientRect();nav.setPointerCapture(e.pointerId);nav.classList.add('drag')}
@@ -124,10 +125,11 @@ addEventListener('DOMContentLoaded',()=>{
     nav.classList.remove('drag');nav.querySelectorAll('button').forEach(b=>b.classList.remove('hover'));
     const k=e.type==='pointerup'&&TABS[d.i][0];
     if(k==='sos'){drawNav();pause()}
-    else if(k&&d.i!==tabIndex()){tab=k;render()}
+    else if(k&&k!==tab){tab=k;render()}
     else drawNav();
   };
-  nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  nav.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   addEventListener('click',e=>{if(swallow&&e.target.closest('#nav')){e.stopPropagation();e.preventDefault()}},true);
 });
 /* Ziel erreicht */
@@ -185,7 +187,7 @@ Object.assign(A,{
   qahard:v=>{readQa();qa.hard=flip(qa.hard,v);drawAnswers()},
   qaweight:v=>{readQa();qa.weight=qa.weight===v?'':v;drawAnswers()},
   qasave:()=>{saveAnswers();layer('');toast('Gespeichert')},
-  qashow:()=>{saveAnswers();layer(`<h1>Das wird geteilt</h1><p class="muted">Schau kurz drüber. Gesendet wird erst, wenn du tippst und eine Person wählst.</p><textarea id="sum" rows="12">${esc(summary())}</textarea>${btn('qasend','Teilen','pri')}`)},
+  qashow:()=>{saveAnswers();layer(`<h1>Das wird geteilt</h1><p class="muted">Bitte prüfe den Text. Gesendet wird erst, wenn du tippst und eine Person wählst.</p><textarea id="sum" rows="12">${esc(summary())}</textarea>${btn('qasend','Teilen','pri')}`)},
   qasend:async()=>{const text=$('#sum').value;if(navigator.share){try{await navigator.share({text})}catch(e){}}else copy(text)},
   sendfile:sendFile,
   goal:v=>{const h=find(opened);h.target=+v;h.mod=Date.now();save();detail(opened);render()},
