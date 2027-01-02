@@ -340,5 +340,11 @@ h2.sec{margin:18px 4px 8px}#app>.seg{margin-bottom:12px}
 /* Eigene Belohnung: Name und ✕ oben, Einlösen darunter über die ganze Breite */
 .chal.reward{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .chal.reward>div{grid-column:1;grid-row:1;min-width:0}.chal.reward>.mini{grid-column:2;grid-row:1;margin:0}.chal.reward>.claim{grid-column:1/-1;grid-row:2;width:100%;margin:0}
-.legal button.link::after{display:none}.legal{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:8px 0}.legal button.link{width:auto;margin:0;padding:8px 2px;background:none;border:0;box-shadow:none;color:var(--a4);text-decoration:underline;font-size:.85rem;font-weight:500}
+
 nav{z-index:3}
+.legal{text-align:center;font-size:.75rem;color:#ffffff73;margin:14px 0 4px}.legal a{color:inherit;text-decoration:none;display:inline-block;padding:10px 4px}
+.agree{display:flex;align-items:flex-start;gap:10px;margin:16px 2px 4px;font-size:.8rem;line-height:1.55;color:#ffffffa6}
+.agree input{width:20px;height:20px;min-height:0;margin:1px 0 0;padding:0;flex:none;accent-color:var(--a)}
+.agree a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.doc{font-size:.82rem;line-height:1.6;color:#ffffffc4;overflow-wrap:break-word}
+.doc h1{font-size:1.35rem;color:#fff;margin-bottom:4px;hyphens:auto}.doc h2,#layer .doc h2{font-size:.88rem;color:#fff;margin:20px 0 4px}.doc .stand{font-size:.72rem;color:#ffffff73}.doc button{margin-top:28px}

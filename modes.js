@@ -58,7 +58,7 @@ function askWipe(){
 async function wipeAll(){
   if(!$('#sure').checked)return;
   if($('#wipecloud')?.checked){try{await gh('/gists/'+cfg.id,cfg.token,'DELETE')}catch(e){return toast('Online-Kopie nicht erreichbar. Nichts gelöscht.')}}
-  cfg=null;try{[KEY,V2,V1,SK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload();
+  cfg=null;try{[KEY,V2,V1,SK,'klar-agreed','klar-backup','klar-task'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload();
 }
 document.addEventListener('change',e=>{if(e.target.id==='sure')$('#wipego').disabled=!e.target.checked});
 

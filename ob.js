@@ -29,7 +29,7 @@ function onboarding(){
     [draft.r.mode==='daily'?'Wie viele Tage in Folge?':'Wie lange willst du durchhalten?','Das ist dein erstes Ziel. Du kannst es später ändern.',`<div class="goals">${[[7,'Eine Woche'],[30,'Ein Monat'],[90,'Drei Monate'],[365,'Ein Jahr']].map(([n,t])=>btn('target',`<b>${n}</b><small>Tage · ${t}</small>`,!draft.custom&&draft.target===n?'on':'',n)).join('')}</div><input id="custom" type="number" inputmode="numeric" min="1" max="3650" placeholder="Eigene Zahl, z. B. 5" value="${esc(draft.custom)}"><p class="prev" id="obprev">${preview()}</p>`],
     ['Dein Warum','Freiwillig. Das siehst du, wenn es schwierig wird.',`${w.map((t,i)=>`<div class="task"><i class="nr">${i+1}</i><span>${esc(t)}</span><button class="mini" data-a="obwhydel" data-v="${i}" aria-label="Grund ${i+1} löschen">✕</button></div>`).join('')}${adder('obwhy','obwhyadd',w.length?'Noch ein Grund':'Dein erster Grund')}${opts('obwhychip',WHY.filter(x=>!w.includes(x)).map(x=>[x,x]),()=>false)}`],
     ['Drei kurze Fragen','Freiwillig. Deine Antworten bleiben bei dir, außer du schickst sie selbst jemandem.',questions(draft,'ob')],
-    ['Zum Schluss','Klarivour befindet sich noch in der Testphase.',`${card('',`<p>Ich freue mich über deine Rückmeldung per E-Mail: was dir gefällt, was dich stört und was dir fehlt.</p>${mailLink()}`)}${agreeBox()}`]];
+    ['Zum Schluss','Klarivour befindet sich noch in der Testphase.',`${card('',`<p class="muted">Ich freue mich über deine Rückmeldung per E-Mail: was dir gefällt, was dich stört und was dir fehlt.</p>${mailLink()}`)}${agreeBox()}`]];
   const [h,sub,body]=pages[step];
   return `<div class="ob"><div class="dots">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${h}</h1><p class="muted">${sub}</p><div class="obbody">${body}</div>${btn('next',step===pages.length-1?'Starten':step?'Weiter':'Beginnen','pri')}${step?btn('prev','Zurück','ghost'):btn('linkview','Ich habe schon Daten auf einem anderen Gerät','ghost')}</div>`;
 }
@@ -52,6 +52,7 @@ function obNext(){
   const target=draftTarget();
   S.habits=list.map(([i,n],k)=>habit({id:uid(),name:n,icon:i,color:k,target,mod:Date.now(),...ruleOf(draft.r,n),start:draft.r.mode==='daily'?Date.now():draftStart()}));
   S.motivation=draft.why;S.name=draft.name;
+  try{localStorage.setItem('klar-agreed',JSON.stringify({at:Date.now(),stand:LEGALDATE}))}catch(e){}
   if(draft.hard.length||draft.tried||draft.change||draft.weight)S.about={at:Date.now(),hard:draft.hard,tried:draft.tried,change:draft.change,weight:draft.weight};
   touch();save();party();
 }
