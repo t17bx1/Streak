@@ -89,7 +89,7 @@ const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</s
 const btn=(a,label,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const card=(h,body,cls='')=>`<section class="card ${cls}">${h?`<h2>${h}</h2>`:''}${body}</section>`;
 const fold=(h,body)=>`<details class="card"><summary>${h}</summary>${body}</details>`;
-const VERSION=33;
+const VERSION=34;
 const MAIL='dackowcl@gmail.com';
 const mailLink=()=>`<a class="pri mail" data-a="mail" href="mailto:${MAIL}?subject=${encodeURIComponent(`Klarivour Feedback (Version ${VERSION})`)}">✉️ E-Mail verfassen</a><p class="muted center">${MAIL}</p>`;
 const stats=a=>`<div class="stats">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
@@ -389,8 +389,8 @@ key:v=>{if(!locked||typed.length>=S.pin.length)return;typed+=v;dots();if(typed.l
   setTimeout(()=>{if(typed===S.pin){locked=false;SFX.unlock();render()}else{typed='';const d=$('#pindots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');dots();SFX.wrong()}},180)},
 keydel:()=>{typed=typed.slice(0,-1);dots()},
 unlock:()=>{if($('#unlock').value===S.pin)locked=false;else toast('PIN stimmt nicht')},
-export:()=>{markBackup();copy(JSON.stringify(S))},
-import:()=>{const t=prompt(cfg?'Sicherung einfügen. Mit Sync wird sie mit deinen vorhandenen Daten zusammengeführt:':'Sicherung einfügen (ersetzt alles):');if(!t)return;try{S=clean(JSON.parse(t));save();toast('Importiert')}catch(e){toast('Keine gültige Sicherung')}},
+export:()=>{markBackup();copy(backup())},
+import:()=>{const t=prompt(cfg?'Sicherung einfügen. Mit Sync wird sie mit deinen vorhandenen Daten zusammengeführt:':'Sicherung einfügen (ersetzt alles):');if(!t)return;try{const pin=S.pin;S=clean(JSON.parse(t));S.pin=pin;save();toast('Importiert')}catch(e){toast('Keine gültige Sicherung')}},
 
 sound:()=>{S.sound=!S.sound;save();SFX.tap()}};
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}
